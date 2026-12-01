@@ -136,10 +136,11 @@ export default function Assignments() {
       });
       const created = res.data.created;
       const emailsSent = res.data.emailsSent ?? 0;
+      const firstEmailErr = res.data.emailErrors?.[0];
       const emailInfo = sendEmail && created > 0
         ? (emailsSent > 0
           ? ` (${emailsSent} email notification${emailsSent === 1 ? '' : 's'} sent)`
-          : ' (email notifications could not be sent — check Apps Script MailApp permissions)')
+          : ` (email notifications could not be sent${firstEmailErr ? `: ${firstEmailErr}` : ' — run authorizeMailPermissions in Apps Script'})`)
         : '';
       setMessage(
         created === 0
