@@ -21,6 +21,7 @@ export default function Assignments() {
   const [newEmail, setNewEmail] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [note, setNote] = useState('');
+  const [sendEmail, setSendEmail] = useState(true);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,18 +56,62 @@ export default function Assignments() {
   };
 
   const addEmail = () => {
-    const email = newEmail.trim().toLowerCase();
-    if (!STUDENT_EMAIL.test(email)) {
-      setErrors({ ...errors, newEmail: 'Enter a Southeastern email ending in @selu.edu or @southeastern.edu.' });
+    const rawTokens = newEmail
+      .split(/[\s,;]+/)
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+
+    if (rawTokens.length === 0) return;
+
+    const uniqueTokens = Array.from(new Set(rawTokens));
+    const validEmails: string[] = [];
+    const invalidTokens: string[] = [];
+
+    for (const token of uniqueTokens) {
+      if (STUDENT_EMAIL.test(token)) {
+        validEmails.push(token);
+      } else {
+        invalidTokens.push(token);
+      }
+    }
+
+    if (validEmails.length > 0) {
+      setStudents((prev) => {
+        const existing = new Set(prev.map((s) => s.email.toLowerCase()));
+        const additions = validEmails
+          .filter((email) => !existing.has(email))
+          .map((email, idx) => ({ id: -(Date.now() + idx), fullName: email, email }));
+        if (additions.length === 0) return prev;
+        return [...prev, ...additions].sort((a, b) => a.fullName.localeCompare(b.fullName));
+      });
+      setPickedStudents((prev) => {
+        const next = new Set(prev);
+        for (const email of validEmails) next.add(email);
+        return next;
+      });
+    }
+
+    if (invalidTokens.length > 0) {
+      setNewEmail(invalidTokens.join('\n'));
+      setErrors({
+        ...errors,
+        newEmail: `Enter valid Southeastern emails ending in @selu.edu or @southeastern.edu (invalid: ${invalidTokens.join(', ')}).`,
+      });
       return;
     }
-    if (!students.some((s) => s.email.toLowerCase() === email)) {
-      setStudents([...students, { id: -Date.now(), fullName: email, email }].sort((a, b) => a.fullName.localeCompare(b.fullName)));
-    }
-    setPickedStudents(new Set(pickedStudents).add(email));
+
     setNewEmail('');
     const { newEmail: _drop, ...rest } = errors;
     setErrors(rest);
+  };
+
+  const toggleAllStudents = () => {
+    if (students.length === 0) return;
+    if (pickedStudents.size === students.length) {
+      setPickedStudents(new Set());
+    } else {
+      setPickedStudents(new Set(students.map((s) => s.email.toLowerCase())));
+    }
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -81,14 +126,27 @@ export default function Assignments() {
 
     setBusy(true);
     try {
-      const res = await api.post<{ created: number }>('/assignments', {
+      const res = await api.post<{ created: number; emailsSent?: number; emailErrors?: string[] }>('/assignments', {
         forms: [...pickedForms],
         studentEmails: [...pickedStudents],
         dueDate: dueDate || null,
         note: note.trim() || null,
+        sendEmail,
+        appOrigin: window.location.origin,
       });
       const created = res.data.created;
-      setMessage(created === 0 ? 'Those students already had those forms.' : `Assigned ${created} form${created === 1 ? '' : 's'}.`);
+      const emailsSent = res.data.emailsSent ?? 0;
+      const firstEmailErr = res.data.emailErrors?.[0];
+      const emailInfo = sendEmail && created > 0
+        ? (emailsSent > 0
+          ? ` (${emailsSent} email notification${emailsSent === 1 ? '' : 's'} sent)`
+          : ` (email notifications could not be sent${firstEmailErr ? `: ${firstEmailErr}` : ' — run authorizeMailPermissions in Apps Script'})`)
+        : '';
+      setMessage(
+        created === 0
+          ? 'Those students already had those forms.'
+          : `Assigned ${created} form${created === 1 ? '' : 's'}${emailInfo}.`
+      );
       setPickedForms(new Set());
       setPickedStudents(new Set());
       setDueDate('');
@@ -154,9 +212,21 @@ export default function Assignments() {
           </fieldset>
 
           <fieldset className={`question ${errors.students ? 'has-error' : ''}`}>
-            <legend className="question-label">Students</legend>
+            <legend className="question-label">
+              Students{' '}
+              {students.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={toggleAllStudents}
+                  style={{ marginLeft: '0.5rem', fontSize: '0.82rem' }}
+                >
+                  {pickedStudents.size === students.length ? 'Clear all' : `Select all (${students.length})`}
+                </button>
+              )}
+            </legend>
             <div className="check-list check-list-scroll">
-              {students.length === 0 && <p className="help-text">No students yet. Add one by email below.</p>}
+              {students.length === 0 && <p className="help-text">No students yet. Add one or more by email below.</p>}
               {students.map((s) => (
                 <label key={s.email} className={`choice choice-compact ${pickedStudents.has(s.email.toLowerCase()) ? 'is-checked' : ''}`}>
                   <input
@@ -173,17 +243,17 @@ export default function Assignments() {
               ))}
             </div>
             <div className={`add-email ${errors.newEmail ? 'has-error' : ''}`}>
-              <label className="visually-hidden" htmlFor="new-email">Add a student by email</label>
-              <input
+              <label className="visually-hidden" htmlFor="new-email">Add one or more students by email</label>
+              <textarea
                 id="new-email"
                 className="input"
-                type="email"
-                placeholder="Add a student: name@southeastern.edu"
+                rows={2}
+                placeholder="Paste one or more emails (comma, space, or newline separated): student1@southeastern.edu, student2@selu.edu"
                 value={newEmail}
                 aria-invalid={errors.newEmail ? true : undefined}
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
+                  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                     e.preventDefault();
                     addEmail();
                   }
@@ -219,6 +289,18 @@ export default function Assignments() {
             <input id="note" className="input" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Submit before your first day" />
             {errors.note && <p className="question-error">{errors.note}</p>}
           </div>
+        </div>
+
+        <div style={{ marginTop: '0.75rem' }}>
+          <label className={`choice choice-compact ${sendEmail ? 'is-checked' : ''}`}>
+            <input
+              type="checkbox"
+              checked={sendEmail}
+              onChange={(e) => setSendEmail(e.target.checked)}
+            />
+            <span className="choice-mark choice-mark-box" aria-hidden="true" />
+            <span className="choice-text">Send email notification to newly assigned students</span>
+          </label>
         </div>
 
         {message && <p className={`alert ${Object.keys(errors).length ? 'alert-danger' : 'alert-success'}`} role="status">{message}</p>}

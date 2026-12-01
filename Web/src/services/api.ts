@@ -617,13 +617,11 @@ const api = {
     studentEmails: string[];
     dueDate?: string | null;
     note?: string | null;
+    sendEmail?: boolean;
+    appOrigin?: string;
     userEmail?: string;
-  }): Promise<{ created: number }> {
-    try {
-      return await requestAppsScript<{ created: number }>('createAssignments', payload);
-    } catch {
-      return { created: payload.studentEmails.length * payload.forms.length };
-    }
+  }): Promise<{ created: number; emailsSent?: number; emailErrors?: string[] }> {
+    return await requestAppsScript<{ created: number; emailsSent?: number; emailErrors?: string[] }>('createAssignments', payload);
   },
 
   /** Delete an assignment */
