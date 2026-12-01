@@ -14,8 +14,8 @@ import EmployerReview from './pages/EmployerReview';
 import Analytics from './pages/Analytics';
 
 import {
-  ANALYTICS_VIEWER_ROLE,
-  EXIT_SURVEY_ROLE,
+  canAccessAnalytics,
+  canAccessExitSurvey,
   hasReviewerRole,
   isAnalyticsOnly,
   isExitSurveyOnly,
@@ -37,12 +37,18 @@ const ReviewerRoute = ({ children }: { children: React.ReactNode }) => {
 
 const ExitSurveyRoute = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
-  const allowed =
-    user?.roles?.includes(EXIT_SURVEY_ROLE) ||
-    user?.roles?.includes(ANALYTICS_VIEWER_ROLE) ||
-    hasReviewerRole(user?.roles);
+  if (!canAccessExitSurvey(user)) {
+    if (isAnalyticsOnly(user?.roles)) {
+      return <Navigate to="/analytics" replace />;
+    }
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <>{children}</>;
+};
 
-  if (!allowed) {
+const AnalyticsRoute = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useAuth();
+  if (!canAccessAnalytics(user)) {
     return <Navigate to="/dashboard" replace />;
   }
   return <>{children}</>;
@@ -84,7 +90,7 @@ function App() {
             <Route path="dashboard" element={<DashboardGate />} />
             <Route path="profile" element={<Profile />} />
             <Route path="exit-survey-results" element={<ExitSurveyRoute><SurveyResults /></ExitSurveyRoute>} />
-            <Route path="analytics" element={<ExitSurveyRoute><Analytics /></ExitSurveyRoute>} />
+            <Route path="analytics" element={<AnalyticsRoute><Analytics /></AnalyticsRoute>} />
             <Route path="assignments" element={<ReviewerRoute><Assignments /></ReviewerRoute>} />
             <Route path="forms/builder" element={<ReviewerRoute><FormBuilder /></ReviewerRoute>} />
             <Route path="forms/:formId/results" element={<ExitSurveyRoute><SurveyResults /></ExitSurveyRoute>} />

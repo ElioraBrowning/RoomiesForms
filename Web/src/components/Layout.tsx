@@ -8,7 +8,12 @@ import { useTheme } from '../hooks/useTheme';
 import { BrandImage } from './BrandImage';
 import { brand } from '../brand';
 import Breadcrumbs from './Breadcrumbs';
-import { hasReviewerRole, isAnalyticsOnly as isAnalyticsOnlyRole } from '../utils/roles';
+import {
+  canAccessExitSurvey,
+  hasReviewerRole,
+  isAnalyticsOnly as isAnalyticsOnlyRole,
+  isExitSurveyOnly as isExitSurveyOnlyRole,
+} from '../utils/roles';
 
 export default function Layout() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -20,6 +25,7 @@ export default function Layout() {
 
   const isReviewer = hasReviewerRole(user?.roles);
   const isAnalyticsViewer = isAnalyticsOnlyRole(user?.roles);
+  const canViewExitSurvey = canAccessExitSurvey(user);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -50,7 +56,11 @@ export default function Layout() {
   }
 
   const primaryRole = user?.roles?.[0] || 'Student';
-  const homePath = isAnalyticsViewer ? '/analytics' : '/dashboard';
+  const homePath = isExitSurveyOnlyRole(user?.roles)
+    ? '/exit-survey-results'
+    : isAnalyticsViewer
+      ? '/analytics'
+      : '/dashboard';
 
   return (
     <div className="layout-container">
@@ -90,6 +100,11 @@ export default function Layout() {
                 <NavLink to="/analytics" className="navbar-link">
                   Analytics
                 </NavLink>
+                {canViewExitSurvey && (
+                  <NavLink to="/exit-survey-results" className="navbar-link">
+                    Exit Survey Results
+                  </NavLink>
+                )}
                 <NavLink to="/forms/builder" className="navbar-link">
                   Form Builder
                 </NavLink>
@@ -102,9 +117,11 @@ export default function Layout() {
                 <NavLink to="/analytics" className="navbar-link">
                   Analytics
                 </NavLink>
-                <NavLink to="/exit-survey-results" className="navbar-link">
-                  Exit Survey Results
-                </NavLink>
+                {canViewExitSurvey && (
+                  <NavLink to="/exit-survey-results" className="navbar-link">
+                    Exit Survey Results
+                  </NavLink>
+                )}
               </nav>
             )}
 
@@ -176,6 +193,16 @@ export default function Layout() {
                       >
                         Analytics
                       </Link>
+                      {canViewExitSurvey && (
+                        <Link
+                          to="/exit-survey-results"
+                          onClick={() => setDropdownOpen(false)}
+                          className="navbar-dropdown-item"
+                          role="menuitem"
+                        >
+                          Exit Survey Results
+                        </Link>
+                      )}
                       <Link
                         to="/forms/builder"
                         onClick={() => setDropdownOpen(false)}
@@ -199,14 +226,16 @@ export default function Layout() {
                       >
                         Analytics
                       </Link>
-                      <Link
-                        to="/exit-survey-results"
-                        onClick={() => setDropdownOpen(false)}
-                        className="navbar-dropdown-item"
-                        role="menuitem"
-                      >
-                        Exit Survey Results
-                      </Link>
+                      {canViewExitSurvey && (
+                        <Link
+                          to="/exit-survey-results"
+                          onClick={() => setDropdownOpen(false)}
+                          className="navbar-dropdown-item"
+                          role="menuitem"
+                        >
+                          Exit Survey Results
+                        </Link>
+                      )}
                       <div className="navbar-dropdown-divider" />
                     </div>
                   )}

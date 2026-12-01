@@ -12,6 +12,16 @@ export const EXIT_SURVEY_EMAILS = [
   'ksekeroglu@southeastern.edu',
 ];
 
+export const EXIT_SURVEY_ALLOWED_EMAILS = [
+  'galkadi@selu.edu',
+  'galkadi@southeastern.edu',
+  'alkadi@selu.edu',
+  'alkadi@southeastern.edu',
+  'ghassan.alkadi@selu.edu',
+  'ghassan.alkadi@southeastern.edu',
+  ...EXIT_SURVEY_EMAILS,
+];
+
 export const ADMIN_EMAILS = [
   'cs@southeastern.edu',
   'cs@selu.edu',
@@ -56,6 +66,13 @@ export function isAnalyticsOnly(roles?: string[]): boolean {
     (roles?.includes(ANALYTICS_VIEWER_ROLE) || roles?.includes(EXIT_SURVEY_ROLE)) &&
     !hasReviewerRole(roles)
   );
+}
+
+export function canAccessExitSurvey(user: User | null | undefined): boolean {
+  if (!user) return false;
+  const email = normalizeUserEmail(user.email);
+  if (EXIT_SURVEY_ALLOWED_EMAILS.includes(email)) return true;
+  return Boolean(user.roles?.includes(EXIT_SURVEY_ROLE));
 }
 
 /**
