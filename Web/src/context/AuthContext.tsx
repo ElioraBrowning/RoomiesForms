@@ -5,7 +5,9 @@ import { getMockUser } from '../services/mockData';
 import type { User } from '../types';
 import {
   ADMIN_EMAILS,
+  ANALYTICS_VIEWER_ROLE,
   EXIT_SURVEY_EMAILS,
+  findAnalyticsViewerName,
   normalizeUserEmail,
   sanitizeRoles,
 } from '../utils/roles';
@@ -28,17 +30,23 @@ const normalizeUser = (parsed: User): User => {
   const isKnownReviewer =
     mockProfile && (mockProfile.roles.includes('Faculty') || mockProfile.roles.includes('Department Head'));
   const isExitSurveyReviewer = EXIT_SURVEY_EMAILS.includes(email);
+  const analyticsViewerName = findAnalyticsViewerName(email);
 
   const sanitized = sanitizeRoles(parsed.roles);
+  const hasElevatedRole = sanitized.some((r) =>
+    ['Admin', 'Department Head', 'Faculty', 'Exit Survey Reviewer'].includes(r)
+  );
   const roles = isAdmin
     ? Array.from(new Set(['Admin', 'Department Head', 'Faculty', ...sanitized]))
     : isExitSurveyReviewer
       ? ['Exit Survey Reviewer']
       : isKnownReviewer
         ? sanitizeRoles(mockProfile.roles)
-        : sanitized.length > 0
-          ? sanitized
-          : ['Student'];
+        : analyticsViewerName && !hasElevatedRole
+          ? [ANALYTICS_VIEWER_ROLE]
+          : sanitized.length > 0
+            ? sanitized
+            : ['Student'];
 
   return {
     ...parsed,
@@ -51,7 +59,9 @@ const normalizeUser = (parsed: User): User => {
         ? 'Dr. Kazim Sekeroglu'
         : isKnownReviewer
           ? mockProfile.fullName
-          : (parsed.fullName || 'User'),
+          : analyticsViewerName && (!parsed.fullName || parsed.fullName === 'User')
+            ? analyticsViewerName
+            : (parsed.fullName || 'User'),
     wNumber: parsed.wNumber || mockProfile?.wNumber || '',
     roles,
     isDesignated: isAdmin || (mockProfile?.isDesignated ?? parsed.isDesignated),

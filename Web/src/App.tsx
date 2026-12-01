@@ -14,8 +14,10 @@ import EmployerReview from './pages/EmployerReview';
 import Analytics from './pages/Analytics';
 
 import {
-  EXIT_SURVEY_ROLE,
+  canAccessAnalytics,
+  canAccessExitSurvey,
   hasReviewerRole,
+  isAnalyticsOnly,
   isExitSurveyOnly,
 } from './utils/roles';
 
@@ -23,6 +25,9 @@ const ReviewerRoute = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
   if (isExitSurveyOnly(user?.roles)) {
     return <Navigate to="/exit-survey-results" replace />;
+  }
+  if (isAnalyticsOnly(user?.roles)) {
+    return <Navigate to="/analytics" replace />;
   }
   if (!hasReviewerRole(user?.roles)) {
     return <Navigate to="/dashboard" replace />;
@@ -32,11 +37,18 @@ const ReviewerRoute = ({ children }: { children: React.ReactNode }) => {
 
 const ExitSurveyRoute = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
-  const allowed =
-    user?.roles?.includes(EXIT_SURVEY_ROLE) ||
-    hasReviewerRole(user?.roles);
+  if (!canAccessExitSurvey(user)) {
+    if (isAnalyticsOnly(user?.roles)) {
+      return <Navigate to="/analytics" replace />;
+    }
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <>{children}</>;
+};
 
-  if (!allowed) {
+const AnalyticsRoute = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useAuth();
+  if (!canAccessAnalytics(user)) {
     return <Navigate to="/dashboard" replace />;
   }
   return <>{children}</>;
@@ -47,6 +59,9 @@ const HomeRedirect = () => {
   if (isExitSurveyOnly(user?.roles)) {
     return <Navigate to="/exit-survey-results" replace />;
   }
+  if (isAnalyticsOnly(user?.roles)) {
+    return <Navigate to="/analytics" replace />;
+  }
   return <Navigate to="/dashboard" replace />;
 };
 
@@ -54,6 +69,9 @@ const DashboardGate = () => {
   const { user } = useAuth();
   if (isExitSurveyOnly(user?.roles)) {
     return <Navigate to="/exit-survey-results" replace />;
+  }
+  if (isAnalyticsOnly(user?.roles)) {
+    return <Navigate to="/analytics" replace />;
   }
   return <Dashboard />;
 };
@@ -72,7 +90,7 @@ function App() {
             <Route path="dashboard" element={<DashboardGate />} />
             <Route path="profile" element={<Profile />} />
             <Route path="exit-survey-results" element={<ExitSurveyRoute><SurveyResults /></ExitSurveyRoute>} />
-            <Route path="analytics" element={<ReviewerRoute><Analytics /></ReviewerRoute>} />
+            <Route path="analytics" element={<AnalyticsRoute><Analytics /></AnalyticsRoute>} />
             <Route path="assignments" element={<ReviewerRoute><Assignments /></ReviewerRoute>} />
             <Route path="forms/builder" element={<ReviewerRoute><FormBuilder /></ReviewerRoute>} />
             <Route path="forms/:formId/results" element={<ExitSurveyRoute><SurveyResults /></ExitSurveyRoute>} />
