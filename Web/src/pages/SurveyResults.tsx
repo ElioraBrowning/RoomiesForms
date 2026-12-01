@@ -53,6 +53,8 @@ export default function SurveyResults() {
   const { formId } = useParams();
   const [data, setData] = useState<ResultsResponse | null>(null);
   const [error, setError] = useState('');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -95,6 +97,8 @@ export default function SurveyResults() {
 
   const questions = data.schema ? questionsFor(data.schema, 'student') : [];
   const count = data.responses.length;
+  const safeIdx = questions.length > 0 ? Math.min(selectedIdx, questions.length - 1) : 0;
+  const activeQuestion = questions[safeIdx];
 
   return (
     <div className="results-page">
@@ -110,11 +114,71 @@ export default function SurveyResults() {
           <p>No responses yet.</p>
         </div>
       ) : (
-        <div className="results-cards">
-          {questions.map((q) => (
-            <QuestionResults key={q.id} question={q} responses={data.responses.map((r) => r.responses)} />
-          ))}
-        </div>
+        <>
+          {questions.length > 1 && (
+            <div className="card results-nav-bar" role="region" aria-label="Question navigator">
+              <div className="results-nav-select-wrap">
+                <label className="results-nav-label" htmlFor="survey-question-select">
+                  Viewing question {showAll ? `all (${questions.length})` : `${safeIdx + 1} of ${questions.length}`}
+                </label>
+                <select
+                  id="survey-question-select"
+                  className="input results-nav-select"
+                  value={showAll ? 'all' : String(safeIdx)}
+                  onChange={(e) => {
+                    if (e.target.value === 'all') {
+                      setShowAll(true);
+                    } else {
+                      setShowAll(false);
+                      setSelectedIdx(Number(e.target.value));
+                    }
+                  }}
+                >
+                  {questions.map((q, idx) => (
+                    <option key={q.id} value={String(idx)}>
+                      Q{idx + 1}: {q.label}
+                    </option>
+                  ))}
+                  <option value="all">Show all questions ({questions.length})</option>
+                </select>
+              </div>
+              {!showAll && (
+                <div className="results-nav-buttons">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-small"
+                    disabled={safeIdx <= 0}
+                    onClick={() => setSelectedIdx((i) => Math.max(0, i - 1))}
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-small"
+                    disabled={safeIdx >= questions.length - 1}
+                    onClick={() => setSelectedIdx((i) => Math.min(questions.length - 1, i + 1))}
+                  >
+                    Next →
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="results-cards">
+            {showAll
+              ? questions.map((q) => (
+                  <QuestionResults key={q.id} question={q} responses={data.responses.map((r) => r.responses)} />
+                ))
+              : activeQuestion && (
+                  <QuestionResults
+                    key={activeQuestion.id}
+                    question={activeQuestion}
+                    responses={data.responses.map((r) => r.responses)}
+                  />
+                )}
+          </div>
+        </>
       )}
     </div>
   );
