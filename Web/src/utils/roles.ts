@@ -29,6 +29,28 @@ export const ADMIN_EMAILS = [
   'charlene.martin-nixon@selu.edu',
 ];
 
+export const ANALYTICS_VIEWER_DIRECTORY: Record<string, string> = {
+  ray: 'Ray DeJean',
+  'cris.koutsougeras': 'Dr. Cris Koutsougeras',
+  'matthew.mcnulty-2': 'Matthew McNulty',
+  'paulo.regis': 'Dr. Paulo Regis',
+  'steele.russell': 'Steele Russell',
+  'allanagh.sewell': 'Allanagh Sewell',
+  'omer.soysal': 'Dr. Omer Soysal',
+  'christine.terranova': 'Christine Terranova',
+  'quoc-nam.tran': 'Dr. Quoc-Nam Tran',
+  'kuo-pao.yang': 'Dr. Kuo-Pao Yang',
+};
+
+export function findAnalyticsViewerName(email?: string): string | null {
+  const clean = normalizeUserEmail(email);
+  const [local, domain] = clean.split('@');
+  if (!local || (domain !== 'southeastern.edu' && domain !== 'selu.edu')) {
+    return null;
+  }
+  return ANALYTICS_VIEWER_DIRECTORY[local] || null;
+}
+
 export function sanitizeRoles(rawRoles: unknown): string[] {
   const rolesArray = Array.isArray(rawRoles)
     ? rawRoles
