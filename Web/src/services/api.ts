@@ -617,12 +617,14 @@ const api = {
     studentEmails: string[];
     dueDate?: string | null;
     note?: string | null;
+    sendEmail?: boolean;
+    appOrigin?: string;
     userEmail?: string;
-  }): Promise<{ created: number }> {
+  }): Promise<{ created: number; emailsSent?: number; emailErrors?: string[] }> {
     try {
-      return await requestAppsScript<{ created: number }>('createAssignments', payload);
+      return await requestAppsScript<{ created: number; emailsSent?: number; emailErrors?: string[] }>('createAssignments', payload);
     } catch {
-      return { created: payload.studentEmails.length * payload.forms.length };
+      return { created: payload.studentEmails.length * payload.forms.length, emailsSent: 0 };
     }
   },
 
