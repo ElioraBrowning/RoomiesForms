@@ -96,11 +96,14 @@ export default function Layout() {
               </nav>
             )}
 
-            {/* Desktop Exit Survey Reviewer Navigation Link */}
+            {/* Desktop Exit Survey Reviewer Navigation Links */}
             {isExitSurveyOnly && (
               <nav className="navbar-links navbar-links-desktop" aria-label="Exit Survey Navigation">
                 <NavLink to="/exit-survey-results" className="navbar-link">
                   Exit Survey Results
+                </NavLink>
+                <NavLink to="/analytics" className="navbar-link">
+                  Analytics
                 </NavLink>
               </nav>
             )}
@@ -185,7 +188,7 @@ export default function Layout() {
                     </div>
                   )}
 
-                  {/* Mobile-visible navigation link for Exit Survey Reviewer */}
+                  {/* Mobile-visible navigation links for Exit Survey Reviewer */}
                   {isExitSurveyOnly && (
                     <div className="navbar-dropdown-mobile-links">
                       <Link
@@ -195,6 +198,14 @@ export default function Layout() {
                         role="menuitem"
                       >
                         Exit Survey Results
+                      </Link>
+                      <Link
+                        to="/analytics"
+                        onClick={() => setDropdownOpen(false)}
+                        className="navbar-dropdown-item"
+                        role="menuitem"
+                      >
+                        Analytics
                       </Link>
                       <div className="navbar-dropdown-divider" />
                     </div>

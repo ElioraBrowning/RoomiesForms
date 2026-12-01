@@ -58,6 +58,6 @@ export function isExitSurveyOnly(roles?: string[]): boolean {
 export function canAccessAnalytics(user: User | null | undefined): boolean {
   if (!user) return false;
   if (isDepartmentHeadUser(user)) return true;
-  if (user.roles?.includes('Faculty')) return true;
+  if (user.roles?.includes('Faculty') || user.roles?.includes(EXIT_SURVEY_ROLE)) return true;
   return false;
 }

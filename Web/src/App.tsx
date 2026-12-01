@@ -72,7 +72,7 @@ function App() {
             <Route path="dashboard" element={<DashboardGate />} />
             <Route path="profile" element={<Profile />} />
             <Route path="exit-survey-results" element={<ExitSurveyRoute><SurveyResults /></ExitSurveyRoute>} />
-            <Route path="analytics" element={<ReviewerRoute><Analytics /></ReviewerRoute>} />
+            <Route path="analytics" element={<ExitSurveyRoute><Analytics /></ExitSurveyRoute>} />
             <Route path="assignments" element={<ReviewerRoute><Assignments /></ReviewerRoute>} />
             <Route path="forms/builder" element={<ReviewerRoute><FormBuilder /></ReviewerRoute>} />
             <Route path="forms/:formId/results" element={<ExitSurveyRoute><SurveyResults /></ExitSurveyRoute>} />
