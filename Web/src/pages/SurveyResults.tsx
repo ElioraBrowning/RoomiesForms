@@ -19,6 +19,32 @@ interface FormSummary {
   anonymous?: boolean;
 }
 
+const SLICE_COLORS = [
+  '#215732', // Southeastern Green
+  '#FFC72C', // Southeastern Gold
+  '#2563EB', // Cobalt Blue
+  '#D97706', // Amber
+  '#0D9488', // Teal
+  '#DC2626', // Crimson
+  '#7C3AED', // Violet
+  '#059669', // Emerald
+];
+
+function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function describeArc(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = endAngle - startAngle <= 180 ? '0' : '1';
+  return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
+}
+
 /**
  * Results for an anonymous survey. Answers are grouped by question rather than by
  * person, which also makes it harder to piece one student's answers back together.
@@ -35,33 +61,20 @@ export default function SurveyResults() {
       try {
         let targetId = formId;
 
-        // If accessed via /exit-survey-results without :formId param,
-        // automatically find the Exit Survey form ID
         if (!targetId) {
           const formsRes = await api.get<FormSummary[]>('/forms');
-          const list = Array.isArray(formsRes.data) ? formsRes.data : [];
-
-          const exitForm =
-            list.find(
-              (f) =>
-                f.title?.toLowerCase().includes('exit') ||
-                f.googleFormId?.toLowerCase().includes('exit') ||
-                f.title?.toLowerCase().includes('survey')
-            ) ??
-            list.find((f) => f.anonymous) ??
-            (list.length === 1 ? list[0] : undefined);
+          const exitForm = formsRes.data.find(
+            (f) =>
+              f.anonymous ||
+              f.googleFormId?.toLowerCase().includes('exit') ||
+              f.title.toLowerCase().includes('exit survey')
+          );
 
           if (!exitForm) {
-            if (active) {
-              setError(
-                list.length === 0
-                  ? 'No forms were returned by /api/forms. Make sure your backend is restarted/deployed with the updated FormsController.'
-                  : `Exit Survey form could not be matched. Available forms: ${list.map((f) => `${f.id}: ${f.title}`).join(', ')}`
-              );
-            }
+            if (active) setError('Exit Survey could not be located.');
             return;
           }
-          targetId = String(exitForm.id);
+          targetId = exitForm.googleFormId || String(exitForm.id);
         }
 
         const res = await api.get<ResultsResponse>(`/forms/${targetId}/anonymous-responses`);
@@ -97,46 +110,215 @@ export default function SurveyResults() {
           <p>No responses yet.</p>
         </div>
       ) : (
-        questions.map((q) => (
-          <QuestionResults key={q.id} question={q} responses={data.responses.map((r) => r.responses)} />
-        ))
+        <div className="results-cards">
+          {questions.map((q) => (
+            <QuestionResults key={q.id} question={q} responses={data.responses.map((r) => r.responses)} />
+          ))}
+        </div>
       )}
     </div>
   );
 }
 
 function QuestionResults({ question: q, responses }: { question: FormQuestion; responses: Answers[] }) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [pinnedIdx, setPinnedIdx] = useState<number | null>(null);
+
   if (q.type === 'choice' || q.type === 'multiChoice') {
     const picked = (r: Answers, opt: string) => {
       const v = r[q.id];
       return Array.isArray(v) ? v.includes(opt) : v === opt;
     };
-    const counts = (q.options ?? []).map((opt) => ({ opt, n: responses.filter((r) => picked(r, opt)).length }));
+    const counts = (q.options ?? []).map((opt, idx) => ({
+      opt,
+      n: responses.filter((r) => picked(r, opt)).length,
+      color: SLICE_COLORS[idx % SLICE_COLORS.length],
+    }));
     // Percentages are of people who answered, so multi-select bars can add up to more than 100%.
-    const total = responses.filter((r) => r[q.id] !== undefined && r[q.id] !== '').length || 1;
+    const totalRespondents = responses.filter((r) => r[q.id] !== undefined && r[q.id] !== '').length || 1;
+    const sliceSum = counts.reduce((sum, c) => sum + c.n, 0);
+    const activeIdx = pinnedIdx ?? hoveredIdx;
+    const activeItem = activeIdx !== null ? counts[activeIdx] : null;
+
+    const slices = counts.map((c, idx) => {
+      const share = sliceSum > 0 ? c.n / sliceSum : 0;
+      const sweep = share * 360;
+      const startAngle =
+        sliceSum > 0
+          ? (counts.slice(0, idx).reduce((acc, prev) => acc + prev.n, 0) / sliceSum) * 360
+          : 0;
+      const endAngle = startAngle + sweep;
+      const midAngle = startAngle + sweep / 2;
+      return {
+        ...c,
+        idx,
+        pctOfRespondents: Math.round((c.n / totalRespondents) * 1000) / 10,
+        pctOfSelections: sliceSum > 0 ? Math.round(share * 1000) / 10 : 0,
+        startAngle,
+        endAngle,
+        midAngle,
+        sweep,
+      };
+    });
+
+    const handleSliceClick = (idx: number, e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setPinnedIdx((prev) => (prev === idx ? null : idx));
+    };
+
     return (
-      <section className="card">
+      <section className="card result-card">
         <h2 className="card-title">{q.label}</h2>
-        <ul className="result-bars">
-          {counts.map(({ opt, n }) => (
-            <li key={opt} className="result-bar">
-              <span className="result-bar-label">{opt}</span>
-              <span className="result-bar-track" aria-hidden="true">
-                <span className="result-bar-fill" style={{ width: `${(n / total) * 100}%` }} />
-              </span>
-              <span className="result-bar-count">
-                {n} <span className="help-inline">({Math.round((n / total) * 100)}%)</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+
+        {sliceSum > 0 && (
+          <div className="pie-wheel-layout">
+            <div className="pie-wheel-wrap">
+              <svg
+                className="pie-wheel-svg"
+                viewBox="0 0 220 220"
+                role="img"
+                aria-label={`Pie chart for ${q.label}`}
+              >
+                {slices.map((s) => {
+                  if (s.n === 0) return null;
+                  const isActive = activeIdx === s.idx;
+                  const labelPos = polarToCartesian(110, 110, 62, s.midAngle);
+                  if (s.sweep >= 359.9) {
+                    return (
+                      <g
+                        key={s.opt}
+                        className={`pie-slice ${isActive ? 'is-active' : ''}`}
+                        onMouseEnter={() => setHoveredIdx(s.idx)}
+                        onMouseLeave={() => setHoveredIdx(null)}
+                        onClick={(e) => handleSliceClick(s.idx, e)}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${s.opt}: ${s.n} (${s.pctOfRespondents}%)`}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setPinnedIdx((prev) => (prev === s.idx ? null : s.idx));
+                          } else if (e.key === 'Escape') {
+                            setPinnedIdx(null);
+                          }
+                        }}
+                      >
+                        <circle cx="110" cy="110" r="95" fill={s.color} />
+                        <text x="110" y="114" textAnchor="middle" className="pie-slice-pct">
+                          {Math.round(s.pctOfSelections)}%
+                        </text>
+                      </g>
+                    );
+                  }
+                  return (
+                    <g
+                      key={s.opt}
+                      className={`pie-slice ${isActive ? 'is-active' : ''}`}
+                      onMouseEnter={() => setHoveredIdx(s.idx)}
+                      onMouseLeave={() => setHoveredIdx(null)}
+                      onClick={(e) => handleSliceClick(s.idx, e)}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${s.opt}: ${s.n} (${s.pctOfRespondents}%)`}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setPinnedIdx((prev) => (prev === s.idx ? null : s.idx));
+                        } else if (e.key === 'Escape') {
+                          setPinnedIdx(null);
+                        }
+                      }}
+                    >
+                      <path
+                        d={describeArc(110, 110, 95, s.startAngle, s.endAngle)}
+                        fill={s.color}
+                        stroke="var(--surface)"
+                        strokeWidth="2"
+                      />
+                      {s.pctOfSelections >= 8 && (
+                        <text
+                          x={labelPos.x}
+                          y={labelPos.y + 4}
+                          textAnchor="middle"
+                          className="pie-slice-pct"
+                        >
+                          {Math.round(s.pctOfSelections)}%
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+              <p className="pie-hint">Hover or click a slice for details</p>
+            </div>
+
+            <div className="pie-detail-col">
+              {activeItem && activeIdx !== null && (
+                <div className="pie-submenu" role="status" aria-live="polite">
+                  <div className="pie-submenu-head">
+                    <span className="pie-swatch" style={{ background: activeItem.color }} aria-hidden="true" />
+                    <strong>{activeItem.opt}</strong>
+                    {pinnedIdx !== null && (
+                      <button
+                        type="button"
+                        className="pie-submenu-close"
+                        aria-label="Close slice details"
+                        onClick={() => setPinnedIdx(null)}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                  <div className="pie-submenu-metrics">
+                    <span className="pie-submenu-pct">
+                      {slices[activeIdx].pctOfRespondents}%
+                    </span>
+                    <span className="pie-submenu-count">
+                      {activeItem.n} of {totalRespondents} respondent{totalRespondents === 1 ? '' : 's'}
+                      {q.type === 'multiChoice' && sliceSum > 0
+                        ? ` (${slices[activeIdx].pctOfSelections}% of selections)`
+                        : ''}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <ul className="result-bars">
+                {counts.map(({ opt, n, color }, idx) => (
+                  <li
+                    key={opt}
+                    className={`result-bar ${activeIdx === idx ? 'is-highlighted' : ''}`}
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    onClick={() => setPinnedIdx((prev) => (prev === idx ? null : idx))}
+                  >
+                    <span className="result-bar-label">
+                      <span className="pie-swatch" style={{ background: color }} aria-hidden="true" />
+                      <span>{opt}</span>
+                    </span>
+                    <span className="result-bar-track" aria-hidden="true">
+                      <span
+                        className="result-bar-fill"
+                        style={{ width: `${(n / totalRespondents) * 100}%`, background: color }}
+                      />
+                    </span>
+                    <span className="result-bar-count">
+                      {n} <span className="help-inline">({Math.round((n / totalRespondents) * 100)}%)</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
       </section>
     );
   }
 
   const texts = responses.map((r) => r[q.id]).filter((v): v is string => typeof v === 'string' && v.trim() !== '');
   return (
-    <section className="card">
+    <section className="card result-card">
       <h2 className="card-title">{q.label}</h2>
       {texts.length === 0 ? (
         <p className="empty-state">No answers.</p>

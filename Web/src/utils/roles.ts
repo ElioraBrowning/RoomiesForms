@@ -53,11 +53,11 @@ export function isExitSurveyOnly(roles?: string[]): boolean {
  * placement and outcomes analytics console:
  * - Admin (cs@southeastern.edu / 'Admin' role)
  * - CS Department Head ('Department Head' role)
- * - Designated CS Faculty (user.isDesignated === true)
+ * - CS Faculty ('Faculty' role)
  */
 export function canAccessAnalytics(user: User | null | undefined): boolean {
   if (!user) return false;
   if (isDepartmentHeadUser(user)) return true;
-  if (user.roles?.includes('Faculty') && Boolean(user.isDesignated)) return true;
+  if (user.roles?.includes('Faculty')) return true;
   return false;
 }
