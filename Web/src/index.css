@@ -1333,6 +1333,96 @@ fieldset:disabled .choice {
 .results-page .page-head {
   margin-bottom: 1.5rem;
 }
+.results-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.results-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.survey-summary-view {
+  display: grid;
+  gap: 1.25rem;
+}
+.survey-summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.9rem;
+}
+.survey-kpi-card {
+  padding: 1rem 1.15rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.survey-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.survey-kpi-value {
+  font-size: 1.65rem;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+.survey-kpi-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.survey-summary-list-card {
+  padding: 1.35rem;
+}
+.survey-summary-items {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.survey-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+}
+.survey-summary-row-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 240px;
+}
+.survey-summary-qnum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  background: var(--brand-green, #215732);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.survey-summary-qtitle {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+.survey-summary-qmeta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 .results-page .page-lede {
   margin-top: 0.5rem;
   line-height: 1.65;
@@ -3556,16 +3646,30 @@ fieldset:disabled .choice {
   .dean-simple-actions,
   .dean-quiet-bar,
   .dean-roster-section,
+  .results-nav-bar,
+  .results-header-actions,
+  .pie-hint,
+  .pie-submenu-close,
   .btn {
     display: none !important;
   }
 
-  body, .dean-simple-page {
+  body, .dean-simple-page, .results-page {
     background: #ffffff !important;
     color: #000000 !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
+  }
+
+  .result-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .result-quotes {
+    max-height: none !important;
+    overflow: visible !important;
   }
 
   .dean-print-only {

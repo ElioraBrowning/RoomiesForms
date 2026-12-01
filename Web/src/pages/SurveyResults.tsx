@@ -55,6 +55,14 @@ export default function SurveyResults() {
   const [error, setError] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const [viewMode, setViewMode] = useState<'questions' | 'summary'>('questions');
+  const [printingAll, setPrintingAll] = useState(false);
+
+  useEffect(() => {
+    const handleAfterPrint = () => setPrintingAll(false);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -99,20 +107,81 @@ export default function SurveyResults() {
   const count = data.responses.length;
   const safeIdx = questions.length > 0 ? Math.min(selectedIdx, questions.length - 1) : 0;
   const activeQuestion = questions[safeIdx];
+  const answerMaps = data.responses.map((r) => r.responses);
+  const responseRate = data.assigned > 0 ? Math.round((count / data.assigned) * 100) : 0;
+
+  const handlePrintAllPdf = () => {
+    setPrintingAll(true);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        window.print();
+      });
+    });
+  };
 
   return (
     <div className="results-page">
-      <div className="page-head">
-        <h1>{data.title}</h1>
-        <p className="page-lede">
-          {count} response{count === 1 ? '' : 's'} from {data.assigned} student{data.assigned === 1 ? '' : 's'} assigned. Responses are anonymous: no names, W#s or submission times are stored with them.
-        </p>
+      <div className="dean-print-only results-print-header">
+        <div className="dean-print-title-block">
+          <h2>SOUTHEASTERN LOUISIANA UNIVERSITY</h2>
+          <h3>Department of Computer Science · {data.title}</h3>
+          <p>
+            {count} response{count === 1 ? '' : 's'} from {data.assigned} student{data.assigned === 1 ? '' : 's'} assigned ({responseRate}% response rate)
+          </p>
+        </div>
+        <hr />
+      </div>
+
+      <div className="page-head results-page-head">
+        <div>
+          <h1>{data.title}</h1>
+          <p className="page-lede">
+            {count} response{count === 1 ? '' : 's'} from {data.assigned} student{data.assigned === 1 ? '' : 's'} assigned. Responses are anonymous: no names, W#s or submission times are stored with them.
+          </p>
+        </div>
+        {count > 0 && (
+          <div className="results-header-actions">
+            <button
+              type="button"
+              className={`btn btn-small ${viewMode === 'summary' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setViewMode((m) => (m === 'summary' ? 'questions' : 'summary'))}
+            >
+              {viewMode === 'summary' ? 'Back to Questions' : 'Summary Page'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-small"
+              onClick={handlePrintAllPdf}
+            >
+              Download All Results (PDF)
+            </button>
+          </div>
+        )}
       </div>
 
       {count === 0 ? (
         <div className="card empty-card">
           <p>No responses yet.</p>
         </div>
+      ) : printingAll ? (
+        <div className="results-cards">
+          {questions.map((q) => (
+            <QuestionResults key={q.id} question={q} responses={answerMaps} />
+          ))}
+        </div>
+      ) : viewMode === 'summary' ? (
+        <SurveySummaryView
+          questions={questions}
+          responses={answerMaps}
+          responseCount={count}
+          assignedCount={data.assigned}
+          responseRate={responseRate}
+          onSelectQuestion={(idx) => {
+            setSelectedIdx(idx);
+            setShowAll(false);
+            setViewMode('questions');
+          }}
+        />
       ) : (
         <>
           {questions.length > 1 && (
@@ -168,18 +237,128 @@ export default function SurveyResults() {
           <div className="results-cards">
             {showAll
               ? questions.map((q) => (
-                  <QuestionResults key={q.id} question={q} responses={data.responses.map((r) => r.responses)} />
+                  <QuestionResults key={q.id} question={q} responses={answerMaps} />
                 ))
               : activeQuestion && (
                   <QuestionResults
                     key={activeQuestion.id}
                     question={activeQuestion}
-                    responses={data.responses.map((r) => r.responses)}
+                    responses={answerMaps}
                   />
                 )}
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+function SurveySummaryView({
+  questions,
+  responses,
+  responseCount,
+  assignedCount,
+  responseRate,
+  onSelectQuestion,
+}: {
+  questions: FormQuestion[];
+  responses: Answers[];
+  responseCount: number;
+  assignedCount: number;
+  responseRate: number;
+  onSelectQuestion: (idx: number) => void;
+}) {
+  const choiceCount = questions.filter((q) => q.type === 'choice' || q.type === 'multiChoice').length;
+  const openCount = questions.length - choiceCount;
+
+  return (
+    <div className="survey-summary-view">
+      <div className="survey-summary-kpis">
+        <div className="card survey-kpi-card">
+          <span className="survey-kpi-label">Total Responses</span>
+          <strong className="survey-kpi-value">{responseCount}</strong>
+        </div>
+        <div className="card survey-kpi-card">
+          <span className="survey-kpi-label">Students Assigned</span>
+          <strong className="survey-kpi-value">{assignedCount}</strong>
+        </div>
+        <div className="card survey-kpi-card">
+          <span className="survey-kpi-label">Response Rate</span>
+          <strong className="survey-kpi-value">{responseRate}%</strong>
+        </div>
+        <div className="card survey-kpi-card">
+          <span className="survey-kpi-label">Questions</span>
+          <strong className="survey-kpi-value">{questions.length}</strong>
+          <span className="survey-kpi-sub">{choiceCount} chart · {openCount} open</span>
+        </div>
+      </div>
+
+      <div className="card survey-summary-list-card">
+        <h2 className="card-title">All Questions Overview</h2>
+        <div className="survey-summary-items">
+          {questions.map((q, idx) => {
+            if (q.type === 'choice' || q.type === 'multiChoice') {
+              const totalRespondents =
+                responses.filter((r) => r[q.id] !== undefined && r[q.id] !== '').length || 1;
+              const counts = (q.options ?? []).map((opt) => ({
+                opt,
+                n: responses.filter((r) => {
+                  const v = r[q.id];
+                  return Array.isArray(v) ? v.includes(opt) : v === opt;
+                }).length,
+              }));
+              const top = [...counts].sort((a, b) => b.n - a.n)[0];
+              const topPct = top ? Math.round((top.n / totalRespondents) * 100) : 0;
+
+              return (
+                <div key={q.id} className="survey-summary-row">
+                  <div className="survey-summary-row-main">
+                    <span className="survey-summary-qnum">Q{idx + 1}</span>
+                    <div>
+                      <div className="survey-summary-qtitle">{q.label}</div>
+                      <div className="survey-summary-qmeta">
+                        Top response: <strong>{top ? `${top.opt} (${topPct}% · ${top.n}/${totalRespondents})` : 'None'}</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-small"
+                    onClick={() => onSelectQuestion(idx)}
+                  >
+                    View Chart →
+                  </button>
+                </div>
+              );
+            }
+
+            const texts = responses
+              .map((r) => r[q.id])
+              .filter((v): v is string => typeof v === 'string' && v.trim() !== '');
+
+            return (
+              <div key={q.id} className="survey-summary-row">
+                <div className="survey-summary-row-main">
+                  <span className="survey-summary-qnum">Q{idx + 1}</span>
+                  <div>
+                    <div className="survey-summary-qtitle">{q.label}</div>
+                    <div className="survey-summary-qmeta">
+                      Open-ended responses: <strong>{texts.length}</strong>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => onSelectQuestion(idx)}
+                >
+                  Read Responses →
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
