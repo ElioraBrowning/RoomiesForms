@@ -14,6 +14,8 @@ export const EXIT_SURVEY_EMAILS = [
 export const ADMIN_EMAILS = [
   'cs@southeastern.edu',
   'cs@selu.edu',
+  'charlene.martin-nixon@southeastern.edu',
+  'charlene.martin-nixon@selu.edu',
 ];
 
 export function sanitizeRoles(rawRoles: unknown): string[] {
