@@ -14,8 +14,10 @@ import EmployerReview from './pages/EmployerReview';
 import Analytics from './pages/Analytics';
 
 import {
+  ANALYTICS_VIEWER_ROLE,
   EXIT_SURVEY_ROLE,
   hasReviewerRole,
+  isAnalyticsOnly,
   isExitSurveyOnly,
 } from './utils/roles';
 
@@ -23,6 +25,9 @@ const ReviewerRoute = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
   if (isExitSurveyOnly(user?.roles)) {
     return <Navigate to="/exit-survey-results" replace />;
+  }
+  if (isAnalyticsOnly(user?.roles)) {
+    return <Navigate to="/analytics" replace />;
   }
   if (!hasReviewerRole(user?.roles)) {
     return <Navigate to="/dashboard" replace />;
@@ -34,6 +39,7 @@ const ExitSurveyRoute = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
   const allowed =
     user?.roles?.includes(EXIT_SURVEY_ROLE) ||
+    user?.roles?.includes(ANALYTICS_VIEWER_ROLE) ||
     hasReviewerRole(user?.roles);
 
   if (!allowed) {
@@ -47,6 +53,9 @@ const HomeRedirect = () => {
   if (isExitSurveyOnly(user?.roles)) {
     return <Navigate to="/exit-survey-results" replace />;
   }
+  if (isAnalyticsOnly(user?.roles)) {
+    return <Navigate to="/analytics" replace />;
+  }
   return <Navigate to="/dashboard" replace />;
 };
 
@@ -54,6 +63,9 @@ const DashboardGate = () => {
   const { user } = useAuth();
   if (isExitSurveyOnly(user?.roles)) {
     return <Navigate to="/exit-survey-results" replace />;
+  }
+  if (isAnalyticsOnly(user?.roles)) {
+    return <Navigate to="/analytics" replace />;
   }
   return <Dashboard />;
 };

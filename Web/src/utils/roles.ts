@@ -3,6 +3,7 @@ import type { User } from '../types';
 export const REVIEWER_ROLES = ['Admin', 'Department Head', 'Faculty'] as const;
 export const ADMIN_ROLES = ['Admin', 'Department Head'] as const;
 export const EXIT_SURVEY_ROLE = 'Exit Survey Reviewer';
+export const ANALYTICS_VIEWER_ROLE = 'Analytics Viewer';
 
 export const EXIT_SURVEY_EMAILS = [
   'kazim.sekeroglu@selu.edu',
@@ -50,16 +51,30 @@ export function isExitSurveyOnly(roles?: string[]): boolean {
   return Boolean(roles?.includes(EXIT_SURVEY_ROLE) && !hasReviewerRole(roles));
 }
 
+export function isAnalyticsOnly(roles?: string[]): boolean {
+  return Boolean(
+    (roles?.includes(ANALYTICS_VIEWER_ROLE) || roles?.includes(EXIT_SURVEY_ROLE)) &&
+    !hasReviewerRole(roles)
+  );
+}
+
 /**
  * Validates whether the signed-in user is authorized to access the Computer Science
  * placement and outcomes analytics console:
  * - Admin (cs@southeastern.edu / 'Admin' role)
  * - CS Department Head ('Department Head' role)
  * - CS Faculty ('Faculty' role)
+ * - Analytics Viewer / Exit Survey Reviewer
  */
 export function canAccessAnalytics(user: User | null | undefined): boolean {
   if (!user) return false;
   if (isDepartmentHeadUser(user)) return true;
-  if (user.roles?.includes('Faculty') || user.roles?.includes(EXIT_SURVEY_ROLE)) return true;
+  if (
+    user.roles?.includes('Faculty') ||
+    user.roles?.includes(ANALYTICS_VIEWER_ROLE) ||
+    user.roles?.includes(EXIT_SURVEY_ROLE)
+  ) {
+    return true;
+  }
   return false;
 }

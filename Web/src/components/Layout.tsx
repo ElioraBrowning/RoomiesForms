@@ -8,7 +8,7 @@ import { useTheme } from '../hooks/useTheme';
 import { BrandImage } from './BrandImage';
 import { brand } from '../brand';
 import Breadcrumbs from './Breadcrumbs';
-import { hasReviewerRole, isExitSurveyOnly as isExitSurveyOnlyRole } from '../utils/roles';
+import { hasReviewerRole, isAnalyticsOnly as isAnalyticsOnlyRole } from '../utils/roles';
 
 export default function Layout() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -19,7 +19,7 @@ export default function Layout() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const isReviewer = hasReviewerRole(user?.roles);
-  const isExitSurveyOnly = isExitSurveyOnlyRole(user?.roles);
+  const isAnalyticsViewer = isAnalyticsOnlyRole(user?.roles);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -50,7 +50,7 @@ export default function Layout() {
   }
 
   const primaryRole = user?.roles?.[0] || 'Student';
-  const homePath = isExitSurveyOnly ? '/exit-survey-results' : '/dashboard';
+  const homePath = isAnalyticsViewer ? '/analytics' : '/dashboard';
 
   return (
     <div className="layout-container">
@@ -96,14 +96,14 @@ export default function Layout() {
               </nav>
             )}
 
-            {/* Desktop Exit Survey Reviewer Navigation Links */}
-            {isExitSurveyOnly && (
-              <nav className="navbar-links navbar-links-desktop" aria-label="Exit Survey Navigation">
-                <NavLink to="/exit-survey-results" className="navbar-link">
-                  Exit Survey Results
-                </NavLink>
+            {/* Desktop Analytics / Exit Survey Navigation Links */}
+            {isAnalyticsViewer && (
+              <nav className="navbar-links navbar-links-desktop" aria-label="Analytics Navigation">
                 <NavLink to="/analytics" className="navbar-link">
                   Analytics
+                </NavLink>
+                <NavLink to="/exit-survey-results" className="navbar-link">
+                  Exit Survey Results
                 </NavLink>
               </nav>
             )}
@@ -131,7 +131,7 @@ export default function Layout() {
                 <span className="navbar-avatar-circle" aria-hidden="true">
                   {getInitials(user?.fullName, user?.email)}
                 </span>
-                {(isReviewer || isExitSurveyOnly) && (
+                {(isReviewer || isAnalyticsViewer) && (
                   <span className="navbar-menu-cue" aria-hidden="true">Menu</span>
                 )}
                 <span className={`navbar-avatar-caret ${dropdownOpen ? 'is-open' : ''}`} aria-hidden="true">
@@ -188,17 +188,9 @@ export default function Layout() {
                     </div>
                   )}
 
-                  {/* Mobile-visible navigation links for Exit Survey Reviewer */}
-                  {isExitSurveyOnly && (
+                  {/* Mobile-visible navigation links for Analytics / Exit Survey */}
+                  {isAnalyticsViewer && (
                     <div className="navbar-dropdown-mobile-links">
-                      <Link
-                        to="/exit-survey-results"
-                        onClick={() => setDropdownOpen(false)}
-                        className="navbar-dropdown-item"
-                        role="menuitem"
-                      >
-                        Exit Survey Results
-                      </Link>
                       <Link
                         to="/analytics"
                         onClick={() => setDropdownOpen(false)}
@@ -206,6 +198,14 @@ export default function Layout() {
                         role="menuitem"
                       >
                         Analytics
+                      </Link>
+                      <Link
+                        to="/exit-survey-results"
+                        onClick={() => setDropdownOpen(false)}
+                        className="navbar-dropdown-item"
+                        role="menuitem"
+                      >
+                        Exit Survey Results
                       </Link>
                       <div className="navbar-dropdown-divider" />
                     </div>
@@ -240,7 +240,7 @@ export default function Layout() {
       </div>
 
       {/* Southeastern Page Breadcrumb Trail - flows with scroll, folding behind sticky hotbar */}
-      {!isExitSurveyOnly && <Breadcrumbs />}
+      {!isAnalyticsViewer && <Breadcrumbs />}
 
       {/* Main Content Area */}
       <main id="main-content" className="main-content" tabIndex={-1}>

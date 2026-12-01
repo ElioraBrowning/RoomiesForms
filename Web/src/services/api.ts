@@ -866,7 +866,7 @@ const api = {
         const parsed = JSON.parse(raw) as { roles?: string[] };
         const roles = parsed?.roles || [];
         const isReviewer = roles.some((r) => ['Admin', 'Department Head', 'Faculty'].includes(r));
-        if (roles.includes('Exit Survey Reviewer') && !isReviewer) {
+        if ((roles.includes('Exit Survey Reviewer') || roles.includes('Analytics Viewer')) && !isReviewer) {
           return { unread: 0, items: [] };
         }
       }
