@@ -51,6 +51,22 @@ export function findAnalyticsViewerName(email?: string): string | null {
   return ANALYTICS_VIEWER_DIRECTORY[local] || null;
 }
 
+export function isDirectoryStaffEmail(email?: string): boolean {
+  const clean = normalizeUserEmail(email);
+  if (!clean) return false;
+  if (ADMIN_EMAILS.includes(clean) || EXIT_SURVEY_ALLOWED_EMAILS.includes(clean)) {
+    return true;
+  }
+  const [local, domain] = clean.split('@');
+  if (
+    (domain === 'southeastern.edu' || domain === 'selu.edu') &&
+    (local === 'bonnie.achee' || local === 'bachee')
+  ) {
+    return true;
+  }
+  return Boolean(findAnalyticsViewerName(clean));
+}
+
 export function sanitizeRoles(rawRoles: unknown): string[] {
   const rolesArray = Array.isArray(rawRoles)
     ? rawRoles

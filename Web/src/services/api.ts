@@ -750,9 +750,10 @@ const api = {
     comments?: string | null,
     userEmail?: string,
     roles?: string[],
-  ): Promise<{ message: string }> {
+  ): Promise<{ message: string; completed?: boolean; emailSent?: boolean; emailError?: string | null }> {
     try {
-      return await requestAppsScript<{ message: string }>('approveSubmission', { id, comments, userEmail, roles });
+      const appOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
+      return await requestAppsScript<{ message: string; completed?: boolean; emailSent?: boolean; emailError?: string | null }>('approveSubmission', { id, comments, userEmail, roles, appOrigin });
     } catch {
       const sub = MOCK_SUBMISSIONS.find((s) => s.id === Number(id));
       if (sub) {
@@ -996,6 +997,10 @@ const api = {
     }
     if (cleanUrl === '/assignments') {
       const data = await this.createAssignments(body || {});
+      return { data: data as unknown as T };
+    }
+    if (cleanUrl === '/mail/test') {
+      const data = await requestAppsScript<{ sent: boolean; to: string; error: string | null; remainingDailyQuota: number | null }>('testEmail', body || {});
       return { data: data as unknown as T };
     }
     if (cleanUrl === '/submissions/drafts') {
