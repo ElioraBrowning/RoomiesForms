@@ -316,11 +316,13 @@ export default function Assignments() {
             className="btn btn-secondary"
             disabled={busy || testingMail}
             onClick={async () => {
+              const target = window.prompt('Enter the email address to send the test email to:');
+              if (!target || !target.trim()) return;
               setTestingMail(true);
               setMessage('');
               setErrors({});
               try {
-                const res = await api.post<{ sent: boolean; to: string; error: string | null; remainingDailyQuota: number | null }>('/mail/test', {});
+                const res = await api.post<{ sent: boolean; to: string; error: string | null; remainingDailyQuota: number | null }>('/mail/test', { to: target.trim() });
                 if (res.data.sent) {
                   setMessage(`Test email sent to ${res.data.to}${res.data.remainingDailyQuota !== null ? ` (daily quota left: ${res.data.remainingDailyQuota})` : ''}.`);
                 } else {
