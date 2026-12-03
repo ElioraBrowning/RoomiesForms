@@ -444,18 +444,18 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
   }, [activeBucket, originFilter, searchQuery, filteredList.length]);
 
   return (
-    <div className="dean-task-center">
+    <div className="dept-task-center">
       {/* Header Row */}
-      <div className="dean-task-header">
+      <div className="dept-task-header">
         <div>
-          <span className="dean-simple-kicker">Department of Computer Science · Office of the Department Head</span>
-          <h1 className="dean-simple-title">Department Task Center</h1>
-          <p className="dean-simple-sub">
+          <span className="dept-simple-kicker">Department of Computer Science · Office of the Department Head</span>
+          <h1 className="dept-simple-title">Department Task Center</h1>
+          <p className="dept-simple-sub">
             Review and clear internship applications for CMPS 4000 enrollment.
           </p>
         </div>
 
-        <div className="dean-task-header-actions">
+        <div className="dept-task-header-actions">
           {onSwitchToOverview && (
             <button
               type="button"
@@ -471,63 +471,63 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
       {error && <div className="alert alert-danger">{error}</div>}
 
       {/* 4 Metric Buckets */}
-      <section className="dean-metric-grid" aria-label="Task Summary & Filters">
+      <section className="dept-metric-grid" aria-label="Task Summary & Filters">
         <button
           type="button"
-          className={`dean-metric-card ${activeBucket === 'fresh' ? 'is-active' : ''}`}
+          className={`dept-metric-card ${activeBucket === 'fresh' ? 'is-active' : ''}`}
           onClick={() => handleBucketClick('fresh')}
         >
-          <div className="dean-metric-top">
-            <span className="dean-metric-label">Fresh Submissions</span>
-            <span className="dean-metric-badge tone-fresh">{freshList.length}</span>
+          <div className="dept-metric-top">
+            <span className="dept-metric-label">Fresh Submissions</span>
+            <span className="dept-metric-badge tone-fresh">{freshList.length}</span>
           </div>
-          <div className="dean-metric-count">{freshList.length}</div>
-          <span className="dean-metric-hint">Awaiting initial review</span>
+          <div className="dept-metric-count">{freshList.length}</div>
+          <span className="dept-metric-hint">Awaiting initial review</span>
         </button>
 
         <button
           type="button"
-          className={`dean-metric-card ${activeBucket === 'resubmission' ? 'is-active' : ''}`}
+          className={`dept-metric-card ${activeBucket === 'resubmission' ? 'is-active' : ''}`}
           onClick={() => handleBucketClick('resubmission')}
         >
-          <div className="dean-metric-top">
-            <span className="dean-metric-label">Resubmissions</span>
-            <span className="dean-metric-badge tone-revised">{resubmissionList.length}</span>
+          <div className="dept-metric-top">
+            <span className="dept-metric-label">Resubmissions</span>
+            <span className="dept-metric-badge tone-revised">{resubmissionList.length}</span>
           </div>
-          <div className="dean-metric-count">{resubmissionList.length}</div>
-          <span className="dean-metric-hint">Revised after feedback</span>
+          <div className="dept-metric-count">{resubmissionList.length}</div>
+          <span className="dept-metric-hint">Revised after feedback</span>
         </button>
 
         <button
           type="button"
-          className={`dean-metric-card ${activeBucket === 'waiting' ? 'is-active' : ''}`}
+          className={`dept-metric-card ${activeBucket === 'waiting' ? 'is-active' : ''}`}
           onClick={() => handleBucketClick('waiting')}
         >
-          <div className="dean-metric-top">
-            <span className="dean-metric-label">Waiting on Others</span>
-            <span className="dean-metric-badge tone-waiting">{waitingList.length}</span>
+          <div className="dept-metric-top">
+            <span className="dept-metric-label">Waiting on Others</span>
+            <span className="dept-metric-badge tone-waiting">{waitingList.length}</span>
           </div>
-          <div className="dean-metric-count">{waitingList.length}</div>
-          <span className="dean-metric-hint">Supervisor or student action</span>
+          <div className="dept-metric-count">{waitingList.length}</div>
+          <span className="dept-metric-hint">Supervisor or student action</span>
         </button>
 
         <button
           type="button"
-          className={`dean-metric-card ${activeBucket === 'approved' ? 'is-active' : ''}`}
+          className={`dept-metric-card ${activeBucket === 'approved' ? 'is-active' : ''}`}
           onClick={() => handleBucketClick('approved')}
         >
-          <div className="dean-metric-top">
-            <span className="dean-metric-label">Approved Archive</span>
-            <span className="dean-metric-badge tone-approved">{approvedList.length}</span>
+          <div className="dept-metric-top">
+            <span className="dept-metric-label">Approved Archive</span>
+            <span className="dept-metric-badge tone-approved">{approvedList.length}</span>
           </div>
-          <div className="dean-metric-count">{approvedList.length}</div>
-          <span className="dean-metric-hint">Cleared for Workday override</span>
+          <div className="dept-metric-count">{approvedList.length}</div>
+          <span className="dept-metric-hint">Cleared for Workday override</span>
         </button>
       </section>
 
       {/* Queue Toolbar: Description, Filters, Omni-Search */}
-      <div className="dean-task-controls">
-        <div className="dean-task-active-desc">
+      <div className="dept-task-controls">
+        <div className="dept-task-active-desc">
           <span>{showingDescription}</span>
           {(activeBucket !== 'all' || originFilter !== 'all' || searchQuery.trim()) && (
             <button
@@ -537,22 +537,22 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
                 setOriginFilter('all');
                 setSearchQuery('');
               }}
-              className="btn btn-link dean-clear-filter"
+              className="btn btn-link dept-clear-filter"
             >
               Reset Filters
             </button>
           )}
         </div>
 
-        <div className="dean-task-filters-group">
+        <div className="dept-task-filters-group">
           {/* Submitter Origin Filter */}
-          <div className="dean-filter-select-wrap">
+          <div className="dept-filter-select-wrap">
             <label htmlFor="dept-origin-select" className="visually-hidden">
               Filter by Submitter Origin
             </label>
             <select
               id="dept-origin-select"
-              className="input dean-filter-select"
+              className="input dept-filter-select"
               value={originFilter}
               onChange={(e) => setOriginFilter(e.target.value as OriginFilter)}
             >
@@ -564,13 +564,13 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
           </div>
 
           {/* Sort Order Selector */}
-          <div className="dean-filter-select-wrap">
+          <div className="dept-filter-select-wrap">
             <label htmlFor="dept-sort-select" className="visually-hidden">
               Sort Order
             </label>
             <select
               id="dept-sort-select"
-              className="input dean-filter-select"
+              className="input dept-filter-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
             >
@@ -580,14 +580,14 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
           </div>
 
           {/* Omni Search */}
-          <div className="dean-task-search-wrap">
+          <div className="dept-task-search-wrap">
             <label className="visually-hidden" htmlFor="dept-omni-search">
               Search queue
             </label>
             <input
               id="dept-omni-search"
               type="search"
-              className="input input-search dean-task-search"
+              className="input input-search dept-task-search"
               placeholder="Search student, W#, employer..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -597,13 +597,13 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
       </div>
 
       {/* Main Review Queue */}
-      <section className="dean-queue-container">
+      <section className="dept-queue-container">
         {loading ? (
           <SkeletonTable rows={5} />
         ) : filteredList.length === 0 ? (
-          <div className="card dean-task-empty">
-            <h3 className="dean-task-empty-title">All caught up</h3>
-            <p className="dean-task-empty-desc">
+          <div className="card dept-task-empty">
+            <h3 className="dept-task-empty-title">All caught up</h3>
+            <p className="dept-task-empty-desc">
               {searchQuery
                 ? 'No review requests match your search criteria.'
                 : activeBucket === 'waiting'
@@ -623,7 +623,7 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
             )}
           </div>
         ) : (
-          <div className="dean-queue-list">
+          <div className="dept-queue-list">
             {filteredList.map((s, idx) => {
               const { origin, label: originLabel } = getOrigin(s);
               const isExpanded = expandedId === s.id;
@@ -635,13 +635,13 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
                 <div
                   key={s.id}
                   ref={isExpanded ? activeCardRef : null}
-                  className={`dean-queue-card origin-${origin} ${isExpanded ? 'is-expanded' : ''} ${
+                  className={`dept-queue-card origin-${origin} ${isExpanded ? 'is-expanded' : ''} ${
                     wasJustApproved ? 'flash-approved' : ''
                   }`}
                 >
                   {/* Summary Card Row */}
                   <div
-                    className="dean-queue-row"
+                    className="dept-queue-row"
                     onClick={() => setExpandedId(isExpanded ? null : s.id)}
                     role="button"
                     tabIndex={0}
@@ -654,34 +654,34 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
                     aria-expanded={isExpanded}
                   >
                     {/* Col 1: Form & Type */}
-                    <div className="dean-col-form">
-                      <div className="dean-row-badges">
-                        <span className={`dean-origin-badge origin-badge-${origin}`}>
+                    <div className="dept-col-form">
+                      <div className="dept-row-badges">
+                        <span className={`dept-origin-badge origin-badge-${origin}`}>
                           {originLabel}
                         </span>
                         {s.isResubmission && !isApproved && (
-                          <span className="dean-pill pill-revised">Revised</span>
+                          <span className="dept-pill pill-revised">Revised</span>
                         )}
                       </div>
-                      <div className="dean-row-title">{s.formTitle}</div>
+                      <div className="dept-row-title">{s.formTitle}</div>
                     </div>
 
                     {/* Col 2: Student */}
-                    <div className="dean-col-student">
-                      <span className="dean-student-name">{s.studentName}</span>
-                      {s.wNumber ? <code className="dean-wnum">{s.wNumber}</code> : null}
+                    <div className="dept-col-student">
+                      <span className="dept-student-name">{s.studentName}</span>
+                      {s.wNumber ? <code className="dept-wnum">{s.wNumber}</code> : null}
                     </div>
 
                     {/* Col 3: Date & Waiting */}
-                    <div className="dean-col-date">
-                      <span className="dean-date-val">{shortDate(s.updatedAt)}</span>
+                    <div className="dept-col-date">
+                      <span className="dept-date-val">{shortDate(s.updatedAt)}</span>
                       {!isApproved && waitingDays >= 3 && (
-                        <span className="dean-waiting-tag">Waiting {waitingDays}d</span>
+                        <span className="dept-waiting-tag">Waiting {waitingDays}d</span>
                       )}
                     </div>
 
                     {/* Column 4: Status */}
-                    <div className="dean-col-status">
+                    <div className="dept-col-status">
                       {isApproved ? (
                         <Badge tone="success">Cleared</Badge>
                       ) : s.status === 'Awaiting Employer' ? (
@@ -694,10 +694,10 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
                     </div>
 
                     {/* Col 5: Actions */}
-                    <div className="dean-col-actions" onClick={(e) => e.stopPropagation()}>
+                    <div className="dept-col-actions" onClick={(e) => e.stopPropagation()}>
                       <Link
                         to={`/submissions/${s.id}`}
-                        className="btn btn-secondary btn-small dean-link-full"
+                        className="btn btn-secondary btn-small dept-link-full"
                         title="Open comprehensive standalone review page"
                       >
                         Full Page ↗
@@ -740,22 +740,22 @@ export default function DepartmentTaskCenter({ onSwitchToOverview }: DepartmentT
       {isOutOfView && expandedId && (
         <button
           type="button"
-          className={`dean-jump-pill jump-${scrollDir}`}
+          className={`dept-jump-pill jump-${scrollDir}`}
           onClick={handleJumpToActive}
           title="Return to the active review form"
         >
-          <span className="dean-jump-arrow">{scrollDir === 'above' ? '↑' : '↓'}</span>
+          <span className="dept-jump-arrow">{scrollDir === 'above' ? '↑' : '↓'}</span>
           <span>Jump to Active Review ({activeStudentName})</span>
         </button>
       )}
 
       {/* 5-Second Undo Safety Toast */}
       {undoState && (
-        <div className="dean-undo-toast" role="status" aria-live="polite">
-          <span className="dean-undo-text">
+        <div className="dept-undo-toast" role="status" aria-live="polite">
+          <span className="dept-undo-text">
             Approved <strong>{undoState.submission.studentName}</strong>.
           </span>
-          <button type="button" className="dean-undo-btn" onClick={handleUndo}>
+          <button type="button" className="dept-undo-btn" onClick={handleUndo}>
             Undo
           </button>
         </div>

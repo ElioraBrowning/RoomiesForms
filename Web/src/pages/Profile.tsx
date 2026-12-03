@@ -94,8 +94,8 @@ export default function Profile() {
               Saved locally in this browser for your reviewer workspace preferences.
             </p>
 
-            <div className="dean-notif-radios">
-              <label className="dean-notif-option">
+            <div className="dept-notif-radios">
+              <label className="dept-notif-option">
                 <input
                   type="radio"
                   name="notifPref"
@@ -103,16 +103,16 @@ export default function Profile() {
                   checked={notifPref === 'daily'}
                   onChange={() => handleNotifChange('daily')}
                 />
-                <div className="dean-notif-content">
-                  <div className="dean-notif-heading">
+                <div className="dept-notif-content">
+                  <div className="dept-notif-heading">
                     <strong>Daily Digest</strong>
-                    <span className="dean-notif-badge">Recommended</span>
+                    <span className="dept-notif-badge">Recommended</span>
                   </div>
                   <p>Receive one morning summary email of all pending forms ready for your review at 8:00 AM.</p>
                 </div>
               </label>
 
-              <label className="dean-notif-option">
+              <label className="dept-notif-option">
                 <input
                   type="radio"
                   name="notifPref"
@@ -120,15 +120,15 @@ export default function Profile() {
                   checked={notifPref === 'realtime'}
                   onChange={() => handleNotifChange('realtime')}
                 />
-                <div className="dean-notif-content">
-                  <div className="dean-notif-heading">
+                <div className="dept-notif-content">
+                  <div className="dept-notif-heading">
                     <strong>Real-Time Notifications</strong>
                   </div>
                   <p>Receive an email immediately whenever a student submits an application or revision.</p>
                 </div>
               </label>
 
-              <label className="dean-notif-option">
+              <label className="dept-notif-option">
                 <input
                   type="radio"
                   name="notifPref"
@@ -136,8 +136,8 @@ export default function Profile() {
                   checked={notifPref === 'off'}
                   onChange={() => handleNotifChange('off')}
                 />
-                <div className="dean-notif-content">
-                  <div className="dean-notif-heading">
+                <div className="dept-notif-content">
+                  <div className="dept-notif-heading">
                     <strong>Mute Email Notifications</strong>
                   </div>
                   <p>Do not send review notifications. Forms will only be visible when logging into the Task Center.</p>
@@ -151,14 +151,14 @@ export default function Profile() {
                 <p className="profile-section-desc">
                   Choose which workspace opens first when you log into RoomiesForms.
                 </p>
-                <label className="dean-notif-option">
+                <label className="dept-notif-option">
                   <input
                     type="checkbox"
                     checked={defaultToTasks}
                     onChange={(e) => handleToggleDefaultView(e.target.checked)}
                   />
-                  <div className="dean-notif-content">
-                    <div className="dean-notif-heading">
+                  <div className="dept-notif-content">
+                    <div className="dept-notif-heading">
                       <strong>Default to Task Center &amp; Approvals</strong>
                     </div>
                     <p>Skip the Program Outcomes summary and land straight into your active review queue.</p>

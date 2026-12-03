@@ -57,7 +57,7 @@ describe('Feature F7 (Tier 2): Department Task Center Boundary & Edge Cases', ()
     assert.ok(content, 'DepartmentTaskCenter.tsx must exist');
     assert.match(
       content,
-      /className={`dean-queue-card origin-\${origin}/,
+      /className={`dept-queue-card origin-\${origin}/,
       'DepartmentTaskCenter.tsx must render queue cards with origin indicators'
     );
     assert.match(

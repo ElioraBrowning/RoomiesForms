@@ -136,21 +136,21 @@ export default function InlineReviewPanel({
   };
 
   return (
-    <div className={`dean-inline-tray origin-${origin}`} onClick={(e) => e.stopPropagation()}>
+    <div className={`dept-inline-tray origin-${origin}`} onClick={(e) => e.stopPropagation()}>
       {/* Tray Top Bar: Origin Badge, Batch Counter & Non-Destructive Cycling */}
-      <div className="dean-tray-topbar">
-        <div className="dean-tray-meta-left">
-          <span className={`dean-origin-badge origin-badge-${origin}`}>{originLabel}</span>
-          <span className="dean-tray-counter">
+      <div className="dept-tray-topbar">
+        <div className="dept-tray-meta-left">
+          <span className={`dept-origin-badge origin-badge-${origin}`}>{originLabel}</span>
+          <span className="dept-tray-counter">
             Form {currentIndex + 1} of {totalCount}
           </span>
-          {isResubmission && <span className="dean-pill pill-revised">Revised</span>}
+          {isResubmission && <span className="dept-pill pill-revised">Revised</span>}
         </div>
 
-        <div className="dean-tray-controls-right">
+        <div className="dept-tray-controls-right">
           <button
             type="button"
-            className="btn btn-secondary btn-small dean-cycle-btn"
+            className="btn btn-secondary btn-small dept-cycle-btn"
             onClick={onPrev}
             disabled={!hasPrev}
             title="Cycle to previous form without approving"
@@ -159,7 +159,7 @@ export default function InlineReviewPanel({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-small dean-cycle-btn"
+            className="btn btn-secondary btn-small dept-cycle-btn"
             onClick={onNext}
             disabled={!hasNext}
             title="Cycle to next form without approving"
@@ -168,7 +168,7 @@ export default function InlineReviewPanel({
           </button>
           <button
             type="button"
-            className="dean-collapse-btn"
+            className="dept-collapse-btn"
             onClick={onCollapse}
             title="Collapse this quick view"
           >
@@ -178,10 +178,10 @@ export default function InlineReviewPanel({
       </div>
 
       {/* Tray Body Content */}
-      <div className="dean-tray-body">
+      <div className="dept-tray-body">
         {loading ? (
-          <div className="dean-drawer-loading">
-            <div className="dean-drawer-spinner" />
+          <div className="dept-drawer-loading">
+            <div className="dept-drawer-spinner" />
             <p>Loading summary details...</p>
           </div>
         ) : error ? (
@@ -190,45 +190,45 @@ export default function InlineReviewPanel({
           /* =================================================================
              REVISION STATION (Textarea + Interactive Canned Chips)
              ================================================================= */
-          <section className="dean-revision-panel">
-            <div className="dean-revision-instructions">
-              <span className="dean-section-kicker kicker-revised">Required Revision Details</span>
-              <p className="dean-revision-hint">
+          <section className="dept-revision-panel">
+            <div className="dept-revision-instructions">
+              <span className="dept-section-kicker kicker-revised">Required Revision Details</span>
+              <p className="dept-revision-hint">
                 Click quick notes below to append pre-written feedback, or type your own instructions. This feedback will be sent directly to <strong>{student.fullName}</strong>.
               </p>
             </div>
 
             <textarea
-              className="input dean-revision-textarea"
+              className="input dept-revision-textarea"
               rows={5}
               placeholder="Type specific instructions or click quick notes below..."
               value={feedbackText}
               onChange={(e) => setFeedbackText(e.target.value)}
             />
 
-            <div className="dean-chips-section">
-              <div className="dean-chips-head">
-                <span className="dean-chips-title">One-Click Quick Notes:</span>
+            <div className="dept-chips-section">
+              <div className="dept-chips-head">
+                <span className="dept-chips-title">One-Click Quick Notes:</span>
                 <button
                   type="button"
-                  className="btn btn-link dean-manage-notes-btn"
+                  className="btn btn-link dept-manage-notes-btn"
                   onClick={() => setIsManageModalOpen(true)}
                 >
                   Manage Notes
                 </button>
               </div>
 
-              <div className="dean-chips-wrap">
+              <div className="dept-chips-wrap">
                 {notes.map((note) => {
                   const isActive = activeChipIds.includes(note.id);
                   return (
                     <button
                       key={note.id}
                       type="button"
-                      className={`dean-chip ${isActive ? 'is-active' : ''}`}
+                      className={`dept-chip ${isActive ? 'is-active' : ''}`}
                       onClick={() => handleChipClick(note)}
                     >
-                      {isActive && <span className="dean-chip-check">✓</span>}
+                      {isActive && <span className="dept-chip-check">✓</span>}
                       <span>{note.label}</span>
                     </button>
                   );
@@ -242,11 +242,11 @@ export default function InlineReviewPanel({
              ================================================================= */
           <>
             {isApproved && (
-              <section className="dean-drawer-section dean-clearance-box mb-sm">
-                <span className="dean-section-kicker kicker-cleared">Academic Clearance Granted</span>
-                <div className="dean-clearance-content">
-                  <p className="dean-clearance-title">Cleared for CMPS 4000 Enrollment</p>
-                  <p className="dean-clearance-desc">
+              <section className="dept-drawer-section dept-clearance-box mb-sm">
+                <span className="dept-section-kicker kicker-cleared">Academic Clearance Granted</span>
+                <div className="dept-clearance-content">
+                  <p className="dept-clearance-title">Cleared for CMPS 4000 Enrollment</p>
+                  <p className="dept-clearance-desc">
                     Official department authorization recorded by Dr. Bonnie Achée. The student has been notified to submit their Prerequisite Override Request in Workday.
                   </p>
                 </div>
@@ -254,76 +254,76 @@ export default function InlineReviewPanel({
             )}
 
             {isResubmission && (
-              <section className="dean-drawer-section dean-drawer-diff mb-sm">
-                <span className="dean-section-kicker kicker-revised">What Changed</span>
-                <p className="dean-diff-text">
+              <section className="dept-drawer-section dept-drawer-diff mb-sm">
+                <span className="dept-section-kicker kicker-revised">What Changed</span>
+                <p className="dept-diff-text">
                   {resubmissionNote ||
                     'Student submitted updated information following feedback from prior review.'}
                 </p>
               </section>
             )}
 
-            <div className="dean-tray-columns">
+            <div className="dept-tray-columns">
               {/* Column 1: Academic Standing */}
-              <div className="dean-tray-col">
-                <span className="dean-section-kicker">Academic Standing</span>
-                <div className="dean-detail-stack">
-                  <div className="dean-stack-row">
-                    <span className="dean-stack-label">Major GPA</span>
-                    <span className="dean-field-val val-strong">
+              <div className="dept-tray-col">
+                <span className="dept-section-kicker">Academic Standing</span>
+                <div className="dept-detail-stack">
+                  <div className="dept-stack-row">
+                    <span className="dept-stack-label">Major GPA</span>
+                    <span className="dept-field-val val-strong">
                       {majorGpa != null ? majorGpa.toFixed(2) : 'Not provided'}
                     </span>
                   </div>
-                  <div className="dean-stack-row">
-                    <span className="dean-stack-label">Classification</span>
-                    <span className="dean-field-val">{classification || 'Not provided'}</span>
+                  <div className="dept-stack-row">
+                    <span className="dept-stack-label">Classification</span>
+                    <span className="dept-field-val">{classification || 'Not provided'}</span>
                   </div>
-                  <div className="dean-stack-row">
-                    <span className="dean-stack-label">Degree Track</span>
-                    <span className="dean-field-val">{degree || 'Not provided'}</span>
+                  <div className="dept-stack-row">
+                    <span className="dept-stack-label">Degree Track</span>
+                    <span className="dept-field-val">{degree || 'Not provided'}</span>
                   </div>
                 </div>
               </div>
 
               {/* Column 2: Employer & Supervisor */}
-              <div className="dean-tray-col">
-                <span className="dean-section-kicker">Employer &amp; Supervisor</span>
-                <div className="dean-detail-stack">
-                  <div className="dean-stack-row">
-                    <span className="dean-stack-label">Company</span>
-                    <span className="dean-stack-val">
+              <div className="dept-tray-col">
+                <span className="dept-section-kicker">Employer &amp; Supervisor</span>
+                <div className="dept-detail-stack">
+                  <div className="dept-stack-row">
+                    <span className="dept-stack-label">Company</span>
+                    <span className="dept-stack-val">
                       <strong>{companyName || 'Not provided'}</strong>
-                      {companyLocation && <span className="dean-loc"> ({companyLocation})</span>}
+                      {companyLocation && <span className="dept-loc"> ({companyLocation})</span>}
                     </span>
                   </div>
-                  <div className="dean-stack-row">
-                    <span className="dean-stack-label">Supervisor</span>
-                    <span className="dean-stack-val">
+                  <div className="dept-stack-row">
+                    <span className="dept-stack-label">Supervisor</span>
+                    <span className="dept-stack-val">
                       {supervisorName || 'Not provided'}
-                      {supervisorTitle && <span className="dean-title-sub"> · {supervisorTitle}</span>}
+                      {supervisorTitle && <span className="dept-title-sub"> · {supervisorTitle}</span>}
                     </span>
                   </div>
-                  <div className="dean-stack-row">
-                    <span className="dean-stack-label">Work Email</span>
-                    <span className="dean-stack-val">
+                  <div className="dept-stack-row">
+                    <span className="dept-stack-label">Work Email</span>
+                    <span className="dept-stack-val">
                       {supervisorEmail ? <code>{supervisorEmail}</code> : 'Not provided'}
-                      {employerVerified && <span className="dean-verified-pill">Verified</span>}
+                      {employerVerified && <span className="dept-verified-pill">Verified</span>}
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* Column 3: Role & Duties */}
-              <div className="dean-tray-col span-full">
-                <span className="dean-section-kicker">Role &amp; Responsibilities</span>
-                <div className="dean-duties-box">
-                  <div className="dean-duties-meta">
+              <div className="dept-tray-col span-full">
+                <span className="dept-section-kicker">Role &amp; Responsibilities</span>
+                <div className="dept-duties-box">
+                  <div className="dept-duties-meta">
                     <strong>{jobTitle || 'Not provided'}</strong>
                     {employmentType && <span> · {employmentType}</span>}
                     {weeklyHours && <span> · {weeklyHours} hrs/wk</span>}
                     {semester && <span> ({semester})</span>}
                   </div>
-                  <p className="dean-duties-quote">
+                  <p className="dept-duties-quote">
                     {jobDuties ? <>&ldquo;{jobDuties}&rdquo;</> : 'No job responsibilities provided.'}
                   </p>
                 </div>
@@ -334,7 +334,7 @@ export default function InlineReviewPanel({
       </div>
 
       {/* Tray Footer Actions */}
-      <div className="dean-tray-footer">
+      <div className="dept-tray-footer">
         {isRevisionMode ? (
           <>
             <button
@@ -346,7 +346,7 @@ export default function InlineReviewPanel({
             </button>
             <button
               type="button"
-              className="btn btn-primary btn-small dean-btn-send-revision"
+              className="btn btn-primary btn-small dept-btn-send-revision"
               disabled={!feedbackText.trim()}
               onClick={() => {
                 onSendRevision(submissionId, feedbackText.trim());
@@ -360,7 +360,7 @@ export default function InlineReviewPanel({
           <>
             <Link
               to={`/submissions/${submissionId}`}
-              className="btn btn-secondary btn-small dean-footer-link"
+              className="btn btn-secondary btn-small dept-footer-link"
               onClick={(e) => e.stopPropagation()}
             >
               Open Full Form ↗
@@ -369,7 +369,7 @@ export default function InlineReviewPanel({
             {isApproved ? (
               <button
                 type="button"
-                className="btn btn-secondary btn-small dean-footer-revoke"
+                className="btn btn-secondary btn-small dept-footer-revoke"
                 onClick={() => onRevoke?.(submissionId)}
               >
                 Revoke Approval
@@ -378,14 +378,14 @@ export default function InlineReviewPanel({
               <>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-small dean-footer-revision"
+                  className="btn btn-secondary btn-small dept-footer-revision"
                   onClick={() => setIsRevisionMode(true)}
                 >
                   Request Revision
                 </button>
                 <button
                   type="button"
-                  className="btn btn-primary btn-small dean-footer-approve"
+                  className="btn btn-primary btn-small dept-footer-approve"
                   onClick={() => onApproveNext(submissionId)}
                 >
                   Approve &amp; Next →

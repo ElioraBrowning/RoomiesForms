@@ -222,14 +222,14 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
   // If Department Head is in Task Center mode
   if (viewMode === 'tasks' && !standalone) {
     return (
-      <div className="dean-simple-page">
+      <div className="dept-simple-page">
         {/* Workspace Mode Tabs */}
-        <div className="dean-workspace-nav" role="tablist" aria-label="Department Head workspaces">
+        <div className="dept-workspace-nav" role="tablist" aria-label="Department Head workspaces">
           <button
             type="button"
             role="tab"
             aria-selected={false}
-            className="dean-workspace-tab"
+            className="dept-workspace-tab"
             onClick={() => setViewMode('overview')}
           >
             Executive Overview
@@ -238,7 +238,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
             type="button"
             role="tab"
             aria-selected={true}
-            className="dean-workspace-tab is-active"
+            className="dept-workspace-tab is-active"
             onClick={() => setViewMode('tasks')}
           >
             Task Center &amp; Approvals
@@ -253,15 +253,15 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
   }
 
   return (
-    <div className="dean-simple-page">
+    <div className="dept-simple-page">
       {/* Workspace Mode Tabs */}
       {!standalone && (
-        <div className="dean-workspace-nav" role="tablist" aria-label="Department Head workspaces">
+        <div className="dept-workspace-nav" role="tablist" aria-label="Department Head workspaces">
           <button
             type="button"
             role="tab"
             aria-selected={true}
-            className="dean-workspace-tab is-active"
+            className="dept-workspace-tab is-active"
             onClick={() => setViewMode('overview')}
           >
             Executive Overview
@@ -270,7 +270,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
             type="button"
             role="tab"
             aria-selected={false}
-            className="dean-workspace-tab"
+            className="dept-workspace-tab"
             onClick={() => setViewMode('tasks')}
           >
             Task Center &amp; Approvals
@@ -281,8 +281,8 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
       {/* =========================================================================
           PRINT LETTERHEAD (Only visible when printing / Save as PDF)
           ========================================================================= */}
-      <div className="dean-print-only">
-        <div className="dean-print-title-block">
+      <div className="dept-print-only">
+        <div className="dept-print-title-block">
           <h2>SOUTHEASTERN LOUISIANA UNIVERSITY</h2>
           <h3>Department of Computer Science · Office of the Department Head</h3>
           <p>Internship &amp; Industry Placement Brief — Academic Year 2026-2027</p>
@@ -293,20 +293,20 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
       {/* =========================================================================
           CLEAN, CALM HEADER (Minimal & dignified)
           ========================================================================= */}
-      <header className="dean-simple-header">
+      <header className="dept-simple-header">
         <div>
-          <span className="dean-simple-kicker">Department of Computer Science · Office of the Department Head</span>
-          <h1 className="dean-simple-title">
+          <span className="dept-simple-kicker">Department of Computer Science · Office of the Department Head</span>
+          <h1 className="dept-simple-title">
             {standalone ? 'Computer Science Placement & Program Outcomes' : 'Department Head Review & Analytics Console'}
           </h1>
-          <p className="dean-simple-sub">
+          <p className="dept-simple-sub">
             {standalone
               ? 'Program outcomes, employer hiring metrics, and internship compensation brief.'
               : <>Executive summary for <strong>{user?.fullName || 'Department Head'}, {user?.roles?.includes('Admin') ? 'CS Department Admin' : 'Department Head'}</strong></>}
           </p>
         </div>
 
-        <div className="dean-simple-actions">
+        <div className="dept-simple-actions">
           <button
             type="button"
             className="btn btn-secondary btn-small"
@@ -328,13 +328,13 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
           QUIET ACTION ITEM (Links to Task Center)
           ========================================================================= */}
       {!standalone && pendingCount > 0 && (
-        <div className="dean-quiet-bar">
+        <div className="dept-quiet-bar">
           <span>
             You have {pendingCount} student internship {pendingCount === 1 ? 'form' : 'forms'} ready for review and CMPS 4000 approval.
           </span>
           <button
             type="button"
-            className="btn btn-link dean-quiet-link"
+            className="btn btn-link dept-quiet-link"
             onClick={() => setViewMode('tasks')}
           >
             Open Task Center →
@@ -345,48 +345,48 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
       {/* =========================================================================
           THE 4 CORE NUMBERS (Clear, large, zero clutter)
           ========================================================================= */}
-      <section className="dean-stat-row">
-        <div className="dean-stat-box">
-          <span className="dean-stat-label">Students Placed</span>
-          <span className="dean-stat-num">{summary.total}</span>
-          <span className="dean-stat-hint">Active internships</span>
+      <section className="dept-stat-row">
+        <div className="dept-stat-box">
+          <span className="dept-stat-label">Students Placed</span>
+          <span className="dept-stat-num">{summary.total}</span>
+          <span className="dept-stat-hint">Active internships</span>
         </div>
 
-        <div className="dean-stat-box">
-          <span className="dean-stat-label">Average Pay</span>
-          <span className="dean-stat-num">${summary.avgPay.toFixed(2)}<span className="dean-stat-unit">/hr</span></span>
-          <span className="dean-stat-hint">Hourly compensation</span>
+        <div className="dept-stat-box">
+          <span className="dept-stat-label">Average Pay</span>
+          <span className="dept-stat-num">${summary.avgPay.toFixed(2)}<span className="dept-stat-unit">/hr</span></span>
+          <span className="dept-stat-hint">Hourly compensation</span>
         </div>
 
-        <div className="dean-stat-box">
-          <span className="dean-stat-label">Top Hiring Partner</span>
-          <span className="dean-stat-num text-truncate">{summary.topEmployer}</span>
-          <span className="dean-stat-hint">{summary.topEmployerCount} students hired</span>
+        <div className="dept-stat-box">
+          <span className="dept-stat-label">Top Hiring Partner</span>
+          <span className="dept-stat-num text-truncate">{summary.topEmployer}</span>
+          <span className="dept-stat-hint">{summary.topEmployerCount} students hired</span>
         </div>
 
-        <div className="dean-stat-box">
-          <span className="dean-stat-label">Average GPA</span>
-          <span className="dean-stat-num">{summary.avgGpa.toFixed(2)}</span>
-          <span className="dean-stat-hint">Cohort academic standing</span>
+        <div className="dept-stat-box">
+          <span className="dept-stat-label">Average GPA</span>
+          <span className="dept-stat-num">{summary.avgGpa.toFixed(2)}</span>
+          <span className="dept-stat-hint">Cohort academic standing</span>
         </div>
       </section>
 
       {/* =========================================================================
           TWO SIMPLE EXECUTIVE SUMMARY CARDS
           ========================================================================= */}
-      <section className="dean-two-col">
+      <section className="dept-two-col">
         {/* Top Employers */}
-        <div className="dean-clean-card">
-          <h2 className="dean-card-heading">Top Employer Partners</h2>
-          <p className="dean-card-subtext">Companies employing the highest number of Southeastern interns.</p>
+        <div className="dept-clean-card">
+          <h2 className="dept-card-heading">Top Employer Partners</h2>
+          <p className="dept-card-subtext">Companies employing the highest number of Southeastern interns.</p>
 
-          <ul className="dean-simple-list">
+          <ul className="dept-simple-list">
             {topEmployers.map((emp) => (
-              <li key={emp.company} className="dean-list-row">
-                <span className="dean-row-name">{emp.company}</span>
-                <span className="dean-row-meta">
+              <li key={emp.company} className="dept-list-row">
+                <span className="dept-row-name">{emp.company}</span>
+                <span className="dept-row-meta">
                   <strong>{emp.count} {emp.count === 1 ? 'student' : 'students'}</strong>
-                  <span className="dean-dot">·</span>
+                  <span className="dept-dot">·</span>
                   avg ${emp.avgPay.toFixed(2)}/hr
                 </span>
               </li>
@@ -395,15 +395,15 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
         </div>
 
         {/* Wage by Classification */}
-        <div className="dean-clean-card">
-          <h2 className="dean-card-heading">Compensation by Class Rank</h2>
-          <p className="dean-card-subtext">Average hourly earnings as students progress toward graduation.</p>
+        <div className="dept-clean-card">
+          <h2 className="dept-card-heading">Compensation by Class Rank</h2>
+          <p className="dept-card-subtext">Average hourly earnings as students progress toward graduation.</p>
 
-          <ul className="dean-simple-list">
+          <ul className="dept-simple-list">
             {payByClass.map((c) => (
-              <li key={c.rank} className="dean-list-row">
-                <span className="dean-row-name">{c.rank} ({c.count})</span>
-                <span className="dean-row-meta">
+              <li key={c.rank} className="dept-list-row">
+                <span className="dept-row-name">{c.rank} ({c.count})</span>
+                <span className="dept-row-meta">
                   <strong>${c.avgPay.toFixed(2)}/hr</strong>
                 </span>
               </li>
@@ -415,9 +415,9 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
       {/* =========================================================================
           STUDENT DIRECTORY / ROSTER (Hidden by default to avoid cognitive overload)
           ========================================================================= */}
-      <section className="dean-roster-section">
-        <div className="dean-roster-trigger-card">
-          <div className="dean-trigger-text">
+      <section className="dept-roster-section">
+        <div className="dept-roster-trigger-card">
+          <div className="dept-trigger-text">
             <h3>Student Placement Directory</h3>
             <p>
               Looking for a specific student, GPA, or employer record? The full directory is kept tucked away so your overview stays clean.
@@ -434,8 +434,8 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
 
         {/* EXPANDED ROSTER (Only visible when clicked) */}
         {showRoster && (
-          <div className="dean-roster-expanded">
-            <div className="dean-roster-search-bar">
+          <div className="dept-roster-expanded">
+            <div className="dept-roster-search-bar">
               <input
                 type="search"
                 className="input"
@@ -444,7 +444,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
                 onChange={(e) => setSearchQuery(e.target.value)}
                 autoFocus
               />
-              <span className="dean-roster-count">{filteredRoster.length} students found</span>
+              <span className="dept-roster-count">{filteredRoster.length} students found</span>
             </div>
 
             <div className="table-wrap">
@@ -495,17 +495,17 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
           STUDENT DETAIL POPUP (Calm & straightforward)
           ========================================================================= */}
       {selectedStudent && (
-        <div className="dean-modal-overlay" onClick={closeStudentModal}>
+        <div className="dept-modal-overlay" onClick={closeStudentModal}>
           <div
             ref={studentModalRef}
             tabIndex={-1}
-            className="dean-modal-card"
+            className="dept-modal-card"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="student-modal-title"
           >
-            <div className="dean-modal-header">
+            <div className="dept-modal-header">
               <div>
                 <h2 id="student-modal-title">{selectedStudent.studentName}</h2>
                 <p>{selectedStudent.wNumber} · {selectedStudent.email}</p>
@@ -520,7 +520,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
                 ✕
               </button>
             </div>
-            <div className="dean-modal-body">
+            <div className="dept-modal-body">
               <p><strong>Classification:</strong> {selectedStudent.classification} (GPA {selectedStudent.gpa.toFixed(2)})</p>
               <p><strong>Employer:</strong> {selectedStudent.companyName} ({selectedStudent.companyLocation})</p>
               <p><strong>Role:</strong> {selectedStudent.roleTitle}</p>
@@ -531,7 +531,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
                 <p><strong>Notes:</strong> {selectedStudent.notes}</p>
               )}
             </div>
-            <div className="dean-modal-footer">
+            <div className="dept-modal-footer">
               <button
                 type="button"
                 className="btn btn-primary btn-small"
@@ -548,17 +548,17 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
           SYNC MODAL (Simple input, no fluff)
           ========================================================================= */}
       {showSyncModal && (
-        <div className="dean-modal-overlay" onClick={closeSyncModal}>
+        <div className="dept-modal-overlay" onClick={closeSyncModal}>
           <div
             ref={syncModalRef}
             tabIndex={-1}
-            className="dean-modal-card"
+            className="dept-modal-card"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="sync-modal-title"
           >
-            <div className="dean-modal-header">
+            <div className="dept-modal-header">
               <div>
                 <h2 id="sync-modal-title">Sync University Google Sheet</h2>
                 <p>Update placement figures from the live backend or pasted CSV rows.</p>
@@ -574,7 +574,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
               </button>
             </div>
 
-            <div className="dean-modal-body">
+            <div className="dept-modal-body">
               <div className="form-group">
                 <label htmlFor="sheet-input">Google Sheet Link or Paste Rows:</label>
                 <textarea
@@ -592,7 +592,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
               )}
             </div>
 
-            <div className="dean-modal-footer" style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div className="dept-modal-footer" style={{ display: 'flex', justifyContent: 'space-between' }}>
               <button
                 type="button"
                 className="btn btn-link"
@@ -625,7 +625,7 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
       {/* =========================================================================
           PRINT SIGNATURE FOOTER
           ========================================================================= */}
-      <div className="dean-print-only dean-print-footer">
+      <div className="dept-print-only dept-print-footer">
         <div>
           <p>____________________________________</p>
           <p><strong>Dr. Bonnie Achée</strong></p>

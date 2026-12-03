@@ -67,23 +67,23 @@ export default function ManageNotesModal({
 
   return (
     <div
-      className="dean-modal-root"
+      className="dept-modal-root"
       role="dialog"
       aria-modal="true"
       aria-labelledby="manage-notes-title"
     >
-      <div className="dean-modal-backdrop" onClick={handleDone} aria-hidden="true" />
-      <div className="dean-modal-box" ref={modalRef} tabIndex={-1}>
-        <div className="dean-modal-header">
+      <div className="dept-modal-backdrop" onClick={handleDone} aria-hidden="true" />
+      <div className="dept-modal-box" ref={modalRef} tabIndex={-1}>
+        <div className="dept-modal-header">
           <div>
-            <h3 id="manage-notes-title" className="dean-modal-title">Manage Quick Notes</h3>
-            <p className="dean-modal-sub">
+            <h3 id="manage-notes-title" className="dept-modal-title">Manage Quick Notes</h3>
+            <p className="dept-modal-sub">
               Customize the one-click template chips used when requesting form revisions.
             </p>
           </div>
           <button
             type="button"
-            className="dean-drawer-close"
+            className="dept-drawer-close"
             onClick={handleDone}
             aria-label="Close modal"
           >
@@ -91,14 +91,14 @@ export default function ManageNotesModal({
           </button>
         </div>
 
-        <div className="dean-modal-body">
+        <div className="dept-modal-body">
           {/* List of Existing Notes */}
-          <div className="dean-notes-list">
+          <div className="dept-notes-list">
             {notes.map((note) => {
               const isEditing = editingId === note.id;
 
               return (
-                <div key={note.id} className="dean-note-item">
+                <div key={note.id} className="dept-note-item">
                   {isEditing ? (
                     <EditNoteForm
                       note={note}
@@ -106,12 +106,12 @@ export default function ManageNotesModal({
                       onCancel={() => setEditingId(null)}
                     />
                   ) : (
-                    <div className="dean-note-view">
-                      <div className="dean-note-info">
-                        <span className="dean-note-chip-preview">{note.label}</span>
-                        <p className="dean-note-text-preview">{note.text}</p>
+                    <div className="dept-note-view">
+                      <div className="dept-note-info">
+                        <span className="dept-note-chip-preview">{note.label}</span>
+                        <p className="dept-note-text-preview">{note.text}</p>
                       </div>
-                      <div className="dean-note-actions">
+                      <div className="dept-note-actions">
                         <button
                           type="button"
                           className="btn btn-secondary btn-small"
@@ -121,7 +121,7 @@ export default function ManageNotesModal({
                         </button>
                         <button
                           type="button"
-                          className="btn btn-secondary btn-small dean-btn-delete"
+                          className="btn btn-secondary btn-small dept-btn-delete"
                           onClick={() => handleDeleteNote(note.id)}
                           title="Delete note"
                         >
@@ -136,10 +136,10 @@ export default function ManageNotesModal({
           </div>
 
           {/* Add New Note Section */}
-          <div className="dean-add-note-card">
-            <h4 className="dean-add-note-title">Add New Quick Note</h4>
-            <div className="dean-add-field">
-              <label htmlFor="new-note-label" className="dean-field-label">
+          <div className="dept-add-note-card">
+            <h4 className="dept-add-note-title">Add New Quick Note</h4>
+            <div className="dept-add-field">
+              <label htmlFor="new-note-label" className="dept-field-label">
                 Chip Label (short)
               </label>
               <input
@@ -152,13 +152,13 @@ export default function ManageNotesModal({
               />
             </div>
 
-            <div className="dean-add-field">
-              <label htmlFor="new-note-text" className="dean-field-label">
+            <div className="dept-add-field">
+              <label htmlFor="new-note-text" className="dept-field-label">
                 Feedback Message Template
               </label>
               <textarea
                 id="new-note-text"
-                className="input dean-add-textarea"
+                className="input dept-add-textarea"
                 rows={2}
                 placeholder="e.g. Please attach an official signed employment offer letter stating your weekly hours."
                 value={newText}
@@ -168,7 +168,7 @@ export default function ManageNotesModal({
 
             <button
               type="button"
-              className="btn btn-secondary btn-small dean-btn-add"
+              className="btn btn-secondary btn-small dept-btn-add"
               onClick={handleAddNote}
               disabled={!newLabel.trim() || !newText.trim()}
             >
@@ -177,17 +177,17 @@ export default function ManageNotesModal({
           </div>
         </div>
 
-        <div className="dean-modal-footer">
+        <div className="dept-modal-footer">
           <button
             type="button"
-            className="btn btn-link dean-reset-link"
+            className="btn btn-link dept-reset-link"
             onClick={handleResetDefaults}
           >
             Reset to Standard Defaults
           </button>
           <button
             type="button"
-            className="btn btn-primary btn-small dean-btn-done"
+            className="btn btn-primary btn-small dept-btn-done"
             onClick={handleDone}
           >
             Done
@@ -211,22 +211,22 @@ function EditNoteForm({
   const [text, setText] = useState(note.text);
 
   return (
-    <div className="dean-edit-note-form">
+    <div className="dept-edit-note-form">
       <input
         type="text"
-        className="input dean-edit-input"
+        className="input dept-edit-input"
         aria-label="Quick note label"
         value={label}
         onChange={(e) => setLabel(e.target.value)}
       />
       <textarea
-        className="input dean-edit-textarea"
+        className="input dept-edit-textarea"
         aria-label="Quick note message"
         rows={3}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <div className="dean-edit-actions">
+      <div className="dept-edit-actions">
         <button
           type="button"
           className="btn btn-primary btn-small"

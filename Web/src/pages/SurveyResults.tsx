@@ -121,8 +121,8 @@ export default function SurveyResults() {
 
   return (
     <div className="results-page">
-      <div className="dean-print-only results-print-header">
-        <div className="dean-print-title-block">
+      <div className="dept-print-only results-print-header">
+        <div className="dept-print-title-block">
           <h2>SOUTHEASTERN LOUISIANA UNIVERSITY</h2>
           <h3>Department of Computer Science · {data.title}</h3>
           <p>
