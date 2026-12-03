@@ -119,8 +119,8 @@ export default function Login() {
               light={brand.universityLogoOnGreen}
               dark={brand.universityLogoOnGreen}
               alt="Southeastern Louisiana University"
-              width={900}
-              height={218}
+              width={359}
+              height={85}
             />
             <div className="login-mascot-wrapper">
               <img
