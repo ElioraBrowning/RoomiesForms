@@ -5,13 +5,11 @@ import ThemeToggle from "../components/ThemeToggle";
 import { useTheme } from "../hooks/useTheme";
 import { BrandImage } from "../components/BrandImage";
 import { brand } from "../brand";
-
-const EXIT_SURVEY_EMAILS = [
-  "kazim.sekeroglu@selu.edu",
-  "kazim.sekeroglu@southeastern.edu",
-  "ksekeroglu@selu.edu",
-  "ksekeroglu@southeastern.edu",
-];
+import {
+  EXIT_SURVEY_EMAILS,
+  findAnalyticsViewerName,
+  normalizeUserEmail,
+} from "../utils/roles";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -22,10 +20,12 @@ export default function Login() {
 
   const { theme, toggleTheme } = useTheme();
 
-  const destinationFor = (targetEmail: string) =>
-    EXIT_SURVEY_EMAILS.includes(targetEmail.trim().toLowerCase())
-      ? "/exit-survey-results"
-      : "/dashboard";
+  const destinationFor = (targetEmail: string) => {
+    const clean = normalizeUserEmail(targetEmail);
+    if (EXIT_SURVEY_EMAILS.includes(clean)) return "/exit-survey-results";
+    if (findAnalyticsViewerName(clean)) return "/analytics";
+    return "/dashboard";
+  };
 
   const handleQuickLogin = async (targetEmail: string) => {
     setError("");

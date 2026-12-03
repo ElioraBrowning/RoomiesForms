@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api, { readApiError } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import { isExitSurveyOnly } from "../utils/roles";
+import { isAnalyticsOnly, isExitSurveyOnly } from "../utils/roles";
 
 interface CallbackParams {
   accessToken: string;
@@ -82,7 +82,9 @@ export default function AuthCallback() {
         const loggedInUser = completeLogin(res.data.token, res.data.user);
         const target = isExitSurveyOnly(loggedInUser.roles)
           ? "/exit-survey-results"
-          : "/dashboard";
+          : isAnalyticsOnly(loggedInUser.roles)
+            ? "/analytics"
+            : "/dashboard";
 
         navigate(target, { replace: true });
       } catch (err: any) {

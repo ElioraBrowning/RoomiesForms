@@ -1,6 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { hasReviewerRole } from '../utils/roles';
+import {
+  hasReviewerRole,
+  isAnalyticsOnly,
+  isExitSurveyOnly,
+} from '../utils/roles';
 
 interface Crumb {
   label: string;
@@ -40,95 +44,99 @@ export default function Breadcrumbs() {
   const pathname = location.pathname;
 
   const isReviewer = hasReviewerRole(user?.roles);
+  const exitOnly = isExitSurveyOnly(user?.roles);
+  const analyticsOnly = isAnalyticsOnly(user?.roles);
+
+  const homePath = exitOnly
+    ? '/exit-survey-results'
+    : analyticsOnly
+      ? '/analytics'
+      : '/dashboard';
+
   const dashboardLabel = isReviewer ? 'Review Queue' : 'Dashboard';
+  const baseCrumbs: Crumb[] =
+    exitOnly || analyticsOnly
+      ? [{ label: 'Home', path: homePath }]
+      : [
+          { label: 'Home', path: '/dashboard' },
+          { label: dashboardLabel, path: '/dashboard' },
+        ];
 
   const getCrumbs = (): Crumb[] => {
     // 1. Dashboard
     if (pathname === '/dashboard' || pathname === '/') {
       return [
-        { label: 'Home', path: '/dashboard' },
+        { label: 'Home', path: homePath },
         { label: dashboardLabel },
       ];
     }
 
     // 2. Profile
     if (pathname === '/profile') {
-      return [
-        { label: 'Home', path: '/dashboard' },
-        { label: dashboardLabel, path: '/dashboard' },
-        { label: 'My Profile' },
-      ];
+      return [...baseCrumbs, { label: 'My Profile' }];
     }
 
     // 3. Assignments
     if (pathname === '/assignments') {
-      return [
-        { label: 'Home', path: '/dashboard' },
-        { label: dashboardLabel, path: '/dashboard' },
-        { label: 'Assign Forms' },
-      ];
+      return [...baseCrumbs, { label: 'Assign Forms' }];
     }
 
-    // Analytics
+    // 4. Analytics
     if (pathname === '/analytics') {
       return [
-        { label: 'Home', path: '/dashboard' },
-        { label: dashboardLabel, path: '/dashboard' },
+        ...(exitOnly || analyticsOnly ? [{ label: 'Home', path: homePath }] : baseCrumbs),
         { label: 'Placement Analytics' },
       ];
     }
 
-    // 4. Form Builder
-    if (pathname === '/forms/builder') {
-      return [
-        { label: 'Home', path: '/dashboard' },
-        { label: dashboardLabel, path: '/dashboard' },
-        { label: 'Form Builder' },
-      ];
+    // 5. Exit Survey Results (canonical route)
+    if (pathname === '/exit-survey-results') {
+      if (exitOnly) {
+        return [
+          { label: 'Home', path: '/exit-survey-results' },
+          { label: 'Exit Survey Results' },
+        ];
+      }
+      return [...baseCrumbs, { label: 'Exit Survey Results' }];
     }
 
-    // 5. Form Results
+    // 6. Form Builder
+    if (pathname === '/forms/builder') {
+      return [...baseCrumbs, { label: 'Form Builder' }];
+    }
+
+    // 7. Form Results (/forms/:formId/results)
     const resultsMatch = pathname.match(/^\/forms\/([^/]+)\/results$/);
     if (resultsMatch) {
       const formId = resultsMatch[1];
       const formTitle = resolveFormTitle(formId);
-      return [
-        { label: 'Home', path: '/dashboard' },
-        { label: dashboardLabel, path: '/dashboard' },
-        { label: formTitle, path: `/forms/${formId}` },
-        { label: 'Survey Results' },
-      ];
+      if (exitOnly) {
+        return [
+          { label: 'Home', path: '/exit-survey-results' },
+          { label: `${formTitle} — Results` },
+        ];
+      }
+      return [...baseCrumbs, { label: `${formTitle} — Results` }];
     }
 
-    // 6. Form View
+    // 8. Form View
     const formMatch = pathname.match(/^\/forms\/([^/]+)$/);
     if (formMatch) {
       const formId = formMatch[1];
       const formTitle = resolveFormTitle(formId);
-      return [
-        { label: 'Home', path: '/dashboard' },
-        { label: dashboardLabel, path: '/dashboard' },
-        { label: formTitle },
-      ];
+      return [...baseCrumbs, { label: formTitle }];
     }
 
-    // 7. Submissions Review
+    // 9. Submissions Review
     const subMatch = pathname.match(/^\/submissions\/([^/]+)$/);
     if (subMatch) {
       const subId = subMatch[1];
-      return [
-        { label: 'Home', path: '/dashboard' },
-        { label: dashboardLabel, path: '/dashboard' },
-        { label: `Submission #${subId}` },
-      ];
+      return [...baseCrumbs, { label: `Submission #${subId}` }];
     }
 
     // Fallback: Generic dynamic path generator
     const segments = pathname.split('/').filter(Boolean);
-    const crumbs: Crumb[] = [
-      { label: 'Home', path: '/dashboard' },
-      { label: dashboardLabel, path: '/dashboard' },
-    ];
+    const crumbs: Crumb[] = [...baseCrumbs];
 
     let currentPath = '';
     segments.forEach((seg, idx) => {

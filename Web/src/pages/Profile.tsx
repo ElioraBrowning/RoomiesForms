@@ -1,24 +1,13 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils/user';
-import { hasReviewerRole, isDepartmentHeadUser } from '../utils/roles';
+import { isDepartmentHeadUser } from '../utils/roles';
 
-const NOTIF_KEY = 'selu_reviewer_notification_pref';
 const DEFAULT_VIEW_KEY = 'selu_dept_head_default_view';
-type NotifPref = 'daily' | 'realtime' | 'off';
 
 export default function Profile() {
   const { user } = useAuth();
-  const isReviewer = hasReviewerRole(user?.roles);
   const hasTaskCenter = isDepartmentHeadUser(user);
-
-  const [notifPref, setNotifPref] = useState<NotifPref>(() => {
-    try {
-      return (localStorage.getItem(NOTIF_KEY) as NotifPref) || 'daily';
-    } catch {
-      return 'daily';
-    }
-  });
 
   const [defaultToTasks, setDefaultToTasks] = useState<boolean>(() => {
     try {
@@ -28,15 +17,6 @@ export default function Profile() {
       return false;
     }
   });
-
-  const handleNotifChange = (pref: NotifPref) => {
-    setNotifPref(pref);
-    try {
-      localStorage.setItem(NOTIF_KEY, pref);
-    } catch (e) {
-      console.error(e);
-    }
-  };
 
   const handleToggleDefaultView = (toTasks: boolean) => {
     setDefaultToTasks(toTasks);
@@ -87,85 +67,25 @@ export default function Profile() {
           </div>
         </div>
 
-        {isReviewer && (
+        {hasTaskCenter && (
           <div className="profile-section-block">
-            <h3 className="profile-section-title">Reviewer Notification Preferences</h3>
+            <h3 className="profile-section-title">Default Dashboard View</h3>
             <p className="profile-section-desc">
-              Saved locally in this browser for your reviewer workspace preferences.
+              Choose which workspace opens first when you log into Roomie&rsquo;s Forms.
             </p>
-
-            <div className="dept-notif-radios">
-              <label className="dept-notif-option">
-                <input
-                  type="radio"
-                  name="notifPref"
-                  value="daily"
-                  checked={notifPref === 'daily'}
-                  onChange={() => handleNotifChange('daily')}
-                />
-                <div className="dept-notif-content">
-                  <div className="dept-notif-heading">
-                    <strong>Daily Digest</strong>
-                    <span className="dept-notif-badge">Recommended</span>
-                  </div>
-                  <p>Receive one morning summary email of all pending forms ready for your review at 8:00 AM.</p>
+            <label className="dept-notif-option">
+              <input
+                type="checkbox"
+                checked={defaultToTasks}
+                onChange={(e) => handleToggleDefaultView(e.target.checked)}
+              />
+              <div className="dept-notif-content">
+                <div className="dept-notif-heading">
+                  <strong>Default to Task Center &amp; Approvals</strong>
                 </div>
-              </label>
-
-              <label className="dept-notif-option">
-                <input
-                  type="radio"
-                  name="notifPref"
-                  value="realtime"
-                  checked={notifPref === 'realtime'}
-                  onChange={() => handleNotifChange('realtime')}
-                />
-                <div className="dept-notif-content">
-                  <div className="dept-notif-heading">
-                    <strong>Real-Time Notifications</strong>
-                  </div>
-                  <p>Receive an email immediately whenever a student submits an application or revision.</p>
-                </div>
-              </label>
-
-              <label className="dept-notif-option">
-                <input
-                  type="radio"
-                  name="notifPref"
-                  value="off"
-                  checked={notifPref === 'off'}
-                  onChange={() => handleNotifChange('off')}
-                />
-                <div className="dept-notif-content">
-                  <div className="dept-notif-heading">
-                    <strong>Mute Email Notifications</strong>
-                  </div>
-                  <p>Do not send review notifications. Forms will only be visible when logging into the Task Center.</p>
-                </div>
-              </label>
-            </div>
-
-            {hasTaskCenter && (
-              <div className="profile-section-block">
-                <h3 className="profile-section-title">Default Dashboard View</h3>
-                <p className="profile-section-desc">
-                  Choose which workspace opens first when you log into RoomiesForms.
-                </p>
-                <label className="dept-notif-option">
-                  <input
-                    type="checkbox"
-                    checked={defaultToTasks}
-                    onChange={(e) => handleToggleDefaultView(e.target.checked)}
-                  />
-                  <div className="dept-notif-content">
-                    <div className="dept-notif-heading">
-                      <strong>Default to Task Center &amp; Approvals</strong>
-                    </div>
-                    <p>Skip the Program Outcomes summary and land straight into your active review queue.</p>
-                  </div>
-                </label>
+                <p>Skip the Program Outcomes summary and land straight into your active review queue.</p>
               </div>
-            )}
+            </label>
           </div>
         )}
       </div>

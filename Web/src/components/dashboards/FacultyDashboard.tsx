@@ -7,6 +7,8 @@ import { ApprovalProgress } from '../ApprovalProgress';
 import { Badge, StatusBadge } from '../StatusBadge';
 import { CopyLink } from '../CopyLink';
 import { employerLink } from '../../utils/links';
+import { useAuth } from '../../context/AuthContext';
+import { canAccessExitSurvey } from '../../utils/roles';
 
 type Tab = 'pending' | 'reviewed' | 'employer';
 
@@ -24,6 +26,8 @@ function matches(s: SubmissionSummary, query: string) {
 
 /** Used by both faculty and the department head: the queue shows whatever is waiting on the signed-in role. */
 export default function FacultyDashboard() {
+  const { user } = useAuth();
+  const canViewExitSurvey = canAccessExitSurvey(user);
   const [queue, setQueue] = useState<SubmissionSummary[]>([]);
   const [reviewed, setReviewed] = useState<SubmissionSummary[]>([]);
   const [withEmployer, setWithEmployer] = useState<SubmissionSummary[]>([]);
@@ -65,7 +69,9 @@ export default function FacultyDashboard() {
         <div className="button-row">
           <Link to="/assignments" className="btn btn-primary btn-small">Assign forms</Link>
           <Link to="/analytics" className="btn btn-secondary btn-small">CS Placement Analytics</Link>
-          <Link to="/forms/ExitSurvey/results" className="btn btn-secondary btn-small">Exit survey results</Link>
+          {canViewExitSurvey && (
+            <Link to="/exit-survey-results" className="btn btn-secondary btn-small">Exit survey results</Link>
+          )}
         </div>
       </div>
 

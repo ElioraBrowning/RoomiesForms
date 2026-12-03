@@ -5,6 +5,7 @@ import DepartmentTaskCenter from './DepartmentTaskCenter';
 import api, { readApiError } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAccessibleModal } from '../../hooks/useAccessibleModal';
+import { isDepartmentHeadUser } from '../../utils/roles';
 
 const STORAGE_KEY = 'selu_dept_head_placements_v1';
 const DEFAULT_VIEW_KEY = 'selu_dept_head_default_view';
@@ -15,6 +16,7 @@ export interface DepartmentHeadDashboardProps {
 
 export default function DepartmentHeadDashboard({ standalone = false }: DepartmentHeadDashboardProps = {}) {
   const { user } = useAuth();
+  const canManageSync = isDepartmentHeadUser(user);
   const [placements, setPlacements] = useState<StudentPlacement[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('selu_cs_dept_placements_v1');
@@ -60,8 +62,24 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
   }, []);
 
   useEffect(() => {
-    void loadLiveQueueCount();
-  }, [loadLiveQueueCount]);
+    let active = true;
+    api
+      .get<SubmissionSummary[]>('/submissions')
+      .then((res) => {
+        if (!active) return;
+        const items = Array.isArray(res.data) ? res.data : [];
+        const pending = items.filter(
+          (s) => s.status !== 'Approved' && s.status !== 'Completed' && s.status !== 'Awaiting Employer'
+        );
+        setPendingCount(pending.length);
+      })
+      .catch(() => {
+        if (active) setPendingCount(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const closeStudentModal = useCallback(() => setSelectedStudent(null), []);
   const closeSyncModal = useCallback(() => setShowSyncModal(false), []);
@@ -178,9 +196,9 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
               roleTitle: cols[5] || 'Intern',
               roleDuties: 'Student internship duties recorded.',
               hourlyPay: parseFloat(cols[6]) || 0,
-              semester: 'Fall 2026',
-              supervisorName: 'Supervisor',
-              supervisorEmail: '',
+              semester: cols[7] || 'Current Term',
+              supervisorName: cols[8] || '—',
+              supervisorEmail: cols[9] || '',
               status: 'Approved',
             });
           }
@@ -284,7 +302,11 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
       <div className="dept-print-only">
         <div className="dept-print-title-block">
           <h2>SOUTHEASTERN LOUISIANA UNIVERSITY</h2>
-          <h3>Department of Computer Science · Office of the Department Head</h3>
+          <h3>
+            {standalone
+              ? 'Department of Computer Science · Program Outcomes'
+              : 'Department of Computer Science · Office of the Department Head'}
+          </h3>
           <p>Internship &amp; Industry Placement Brief — Academic Year 2026-2027</p>
         </div>
         <hr />
@@ -295,7 +317,11 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
           ========================================================================= */}
       <header className="dept-simple-header">
         <div>
-          <span className="dept-simple-kicker">Department of Computer Science · Office of the Department Head</span>
+          <span className="dept-simple-kicker">
+            {standalone
+              ? 'Department of Computer Science · Program Outcomes'
+              : 'Department of Computer Science · Office of the Department Head'}
+          </span>
           <h1 className="dept-simple-title">
             {standalone ? 'Computer Science Placement & Program Outcomes' : 'Department Head Review & Analytics Console'}
           </h1>
@@ -307,13 +333,15 @@ export default function DepartmentHeadDashboard({ standalone = false }: Departme
         </div>
 
         <div className="dept-simple-actions">
-          <button
-            type="button"
-            className="btn btn-secondary btn-small"
-            onClick={() => setShowSyncModal(true)}
-          >
-            Sync Google Sheet
-          </button>
+          {canManageSync && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={() => setShowSyncModal(true)}
+            >
+              Sync Google Sheet
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-primary btn-small"

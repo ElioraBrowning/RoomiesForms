@@ -47,7 +47,27 @@ export default function Assignments() {
   };
 
   useEffect(() => {
-    void load();
+    let active = true;
+    Promise.all([
+      api.get<FormMeta[]>('/forms'),
+      api.get<Student[]>('/assignments/students'),
+      api.get<Assignment[]>('/assignments'),
+    ])
+      .then(([f, s, a]) => {
+        if (!active) return;
+        setForms(f.data);
+        setStudents(s.data.filter((st) => !isDirectoryStaffEmail(st.email)));
+        setAssignments(a.data);
+      })
+      .catch((err) => {
+        if (active) setLoadError(readApiError(err, "Couldn't load assignments.").message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const toggle = (set: Set<string>, value: string, update: (s: Set<string>) => void) => {

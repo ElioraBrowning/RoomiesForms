@@ -397,14 +397,16 @@ export default function InlineReviewPanel({
       </div>
 
       {/* Inline Quick Notes Manager Modal */}
-      <ManageNotesModal
-        isOpen={isManageModalOpen}
-        notes={notes}
-        onClose={(updated) => {
-          setNotes(updated);
-          setIsManageModalOpen(false);
-        }}
-      />
+      {isManageModalOpen && (
+        <ManageNotesModal
+          isOpen={isManageModalOpen}
+          notes={notes}
+          onClose={(updated) => {
+            setNotes(updated);
+            setIsManageModalOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

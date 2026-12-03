@@ -78,8 +78,8 @@ export default function Layout() {
                 light={brand.universityLogoOnGreen}
                 dark={brand.universityLogoOnGreen}
                 alt="Southeastern Louisiana University"
-                width={900}
-                height={218}
+                width={359}
+                height={85}
               />
               <span className="navbar-brand-divider" aria-hidden="true" />
               <span className="navbar-app-name">Roomie&rsquo;s Forms</span>

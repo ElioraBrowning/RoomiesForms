@@ -9,6 +9,8 @@ import ThemeToggle from '../components/ThemeToggle';
 import { useTheme } from '../hooks/useTheme';
 import { SkeletonForm } from '../components/Skeleton';
 import { submitToGoogleWorkspace } from '../services/googleSheetsService';
+import { BrandImage } from '../components/BrandImage';
+import { brand } from '../brand';
 
 interface EmployerView {
   submissionId?: number;
@@ -99,9 +101,21 @@ export default function EmployerReview() {
     <div className="public-page">
       <header className="public-header">
         <div className="public-bar">
-          <span className="public-brand">
-            Southeastern Louisiana University <span className="public-brand-sub">Computer Science internships</span>
-          </span>
+          <div className="public-brand-lockup">
+            <BrandImage
+              className="public-brand-logo"
+              light={brand.universityLogoOnGreen}
+              dark={brand.universityLogoOnGreen}
+              alt="Southeastern Louisiana University"
+              width={359}
+              height={85}
+            />
+            <span className="public-brand-divider" aria-hidden="true" />
+            <div className="public-brand-titles">
+              <span className="public-brand-app">Roomie&rsquo;s Forms</span>
+              <span className="public-brand-sub">Computer Science Internships</span>
+            </div>
+          </div>
           <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
         </div>
       </header>

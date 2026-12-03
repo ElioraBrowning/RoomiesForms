@@ -28,11 +28,21 @@ export function useNotifications() {
   }, []);
 
   useEffect(() => {
-    void refresh();
-    const timer = window.setInterval(refresh, POLL_MS);
+    let active = true;
+    api
+      .get<{ unread: number; items: AppNotification[] }>('/notifications')
+      .then((res) => {
+        if (!active) return;
+        setItems(res.data.items);
+        setUnread(res.data.unread);
+      })
+      .catch(() => undefined);
+
+    const timer = window.setInterval(() => void refresh(), POLL_MS);
     const onFocus = () => void refresh();
     window.addEventListener('focus', onFocus);
     return () => {
+      active = false;
       window.clearInterval(timer);
       window.removeEventListener('focus', onFocus);
     };

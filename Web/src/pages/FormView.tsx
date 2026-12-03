@@ -13,9 +13,9 @@ import { employerLink } from '../utils/links';
 import { submitToGoogleWorkspace } from '../services/googleSheetsService';
 
 type Done =
-  | { kind: 'submitted' }
+  | { kind: 'submitted'; reviewerLabel: string }
   | { kind: 'anonymous' }
-  | { kind: 'employer'; email: string; token: string; mode: 'signoff' | 'complete' };
+  | { kind: 'employer'; email: string; token: string; mode: 'signoff' | 'complete'; nextAfterEmployer: string };
 
 export default function FormView() {
   const { formId } = useParams();
@@ -196,10 +196,32 @@ export default function FormView() {
       }
       const sub = res.data as SubmissionDetail;
       if (sub.employerReview?.accessToken && schema.employer) {
-        setDone({ kind: 'employer', email: sub.employerReview.employerEmail, token: sub.employerReview.accessToken, mode: schema.employer.mode });
+        const afterEmployerRole = sub.approvals?.find((a) => a.roleName !== 'Employer')?.roleName;
+        const nextAfterEmployer =
+          afterEmployerRole === 'Department Head'
+            ? 'department head review'
+            : afterEmployerRole === 'Faculty'
+              ? 'faculty review'
+              : 'department review';
+        setDone({
+          kind: 'employer',
+          email: sub.employerReview.employerEmail,
+          token: sub.employerReview.accessToken,
+          mode: schema.employer.mode,
+          nextAfterEmployer,
+        });
         return;
       }
-      setDone({ kind: 'submitted' });
+      const firstRole =
+        sub.currentStep?.requiredRole?.name ||
+        sub.approvals?.find((a) => a.status !== 'Approved')?.roleName;
+      const reviewerLabel =
+        firstRole === 'Department Head'
+          ? 'with the department head'
+          : firstRole === 'Faculty'
+            ? 'with the faculty reviewer'
+            : 'in department review';
+      setDone({ kind: 'submitted', reviewerLabel });
     } catch (err) {
       const { message, errors } = readApiError(err, "Couldn't submit the form.");
       if (errors) setServerErrors(errors);
@@ -260,7 +282,7 @@ function DoneScreen({ done, title }: { done: Done; title: string }) {
       {done.kind === 'submitted' && (
         <>
           <h1>Submitted</h1>
-          <p>{title} is now with the faculty reviewer. You'll see its progress on your dashboard.</p>
+          <p>{title} is now {done.reviewerLabel}. You'll see its progress on your dashboard.</p>
         </>
       )}
       {done.kind === 'employer' && (
@@ -270,7 +292,7 @@ function DoneScreen({ done, title }: { done: Done; title: string }) {
             {done.mode === 'complete'
               ? 'Your supervisor completes the rest of this form.'
               : 'Your supervisor needs to review and sign this form.'}{' '}
-            Send this link to <strong>{done.email}</strong>. It works for 14 days and goes to faculty review once they're done.
+            Send this link to <strong>{done.email}</strong>. It works for 14 days and goes to {done.nextAfterEmployer} once they're done.
           </p>
           <CopyLink url={employerLink(done.token)} />
           <p className="help-text">You can find this link again on your dashboard, and get a new one there if it expires.</p>

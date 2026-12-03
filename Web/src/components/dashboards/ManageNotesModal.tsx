@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { type QuickNote, DEFAULT_QUICK_NOTES, saveQuickNotes } from '../../utils/quickNotes';
 import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 
@@ -17,10 +17,6 @@ export default function ManageNotesModal({
   const [newLabel, setNewLabel] = useState('');
   const [newText, setNewText] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setNotes(initialNotes);
-  }, [initialNotes]);
 
   const handleDone = useCallback(() => {
     saveQuickNotes(notes);

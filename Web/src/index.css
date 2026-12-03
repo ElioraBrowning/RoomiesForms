@@ -696,7 +696,7 @@ pre {
 }
 
 /* Mobile Responsiveness */
-@media (max-width: 1120px) {
+@media (max-width: 1220px) {
   .navbar-links-desktop {
     display: none;
   }
@@ -705,7 +705,7 @@ pre {
   }
 }
 
-@media (min-width: 1121px) {
+@media (min-width: 1221px) {
   .navbar-dropdown-mobile-links {
     display: none;
   }
@@ -2145,21 +2145,55 @@ fieldset:disabled .choice {
 .public-bar {
   background: var(--nav-bg);
   color: var(--nav-text);
-  padding: 0.85rem 1.5rem;
+  padding: 0.75rem max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  border-bottom: 3px solid var(--brand-gold);
 }
-.public-brand {
+.public-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.public-brand-logo {
+  display: block;
+  height: 34px;
+  width: auto;
+  flex-shrink: 0;
+}
+.public-brand-divider {
+  width: 1.5px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+.public-brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.public-brand-app {
   font-weight: 800;
   font-size: 1.05rem;
+  color: var(--brand-gold);
 }
 .public-brand-sub {
   display: block;
   font-weight: 600;
-  font-size: 0.85rem;
-  color: var(--brand-gold);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+@media (max-width: 560px) {
+  .public-brand-logo {
+    height: 26px;
+  }
+  .public-brand-divider,
+  .public-brand-titles {
+    display: none;
+  }
 }
 .public-main {
   max-width: var(--measure);
@@ -5082,12 +5116,6 @@ select.input {
   line-height: 1.45;
 }
 
-.dept-notif-radios {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .dept-notif-option {
   display: flex;
   align-items: flex-start;
@@ -5105,7 +5133,7 @@ select.input {
   background: var(--surface);
 }
 
-.dept-notif-option input[type='radio'] {
+.dept-notif-option input[type='checkbox'] {
   margin-top: 0.2rem;
   accent-color: var(--brand-green);
   cursor: pointer;
@@ -5126,15 +5154,6 @@ select.input {
 .dept-notif-heading strong {
   color: var(--text-heading);
   font-size: 0.92rem;
-}
-
-.dept-notif-badge {
-  font-size: 0.7rem;
-  font-weight: 800;
-  background: var(--success-bg);
-  color: var(--success-text);
-  padding: 0.1rem 0.45rem;
-  border-radius: 4px;
 }
 
 .dept-notif-content p {
