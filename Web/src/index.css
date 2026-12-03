@@ -2276,17 +2276,6 @@ fieldset:disabled .choice {
   padding: 4.5rem 1.25rem 2.5rem;
   background: var(--bg);
 }
-.login-backdrop {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.login-backdrop-fill {
-  flex: 1;
-}
 .login-theme-toggle {
   position: absolute;
   top: 1.5rem;

@@ -98,7 +98,6 @@ export default function EmployerReview() {
   return (
     <div className="public-page">
       <header className="public-header">
-        <div className="stripe" />
         <div className="public-bar">
           <span className="public-brand">
             Southeastern Louisiana University <span className="public-brand-sub">Computer Science internships</span>

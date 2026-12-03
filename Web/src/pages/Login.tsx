@@ -98,13 +98,6 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      {/* Backdrop: SELU green bracketed by the brand stripe, top and bottom. */}
-      <div className="login-backdrop" aria-hidden="true">
-        <div className="stripe" />
-        <div className="login-backdrop-fill" />
-        <div className="stripe" />
-      </div>
-
       <div className="login-theme-toggle">
         <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
       </div>
