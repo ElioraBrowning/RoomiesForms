@@ -303,7 +303,11 @@ export default function SubmissionReview() {
       {!isReviewer && status === 'Pending' && !isWithEmployer && (
         <p className="alert alert-warning">{submission.currentStep?.actionName ?? 'A reviewer'} has your submission. You'll get a notification when it moves.</p>
       )}
-      {!isReviewer && status === 'Completed' && <p className="alert alert-success">This form has been through every review step.</p>}
+      {!isReviewer && status === 'Completed' && (
+        <p className="alert alert-success">
+          This form has been through every review step and is fully approved. <strong>Next step:</strong> go to <strong>Workday</strong> and submit an override request to get your registration hold removed for <strong>CMPS 4000</strong>.
+        </p>
+      )}
 
       {/* ---------------- Reviewer view ---------------- */}
       {isReviewer && (

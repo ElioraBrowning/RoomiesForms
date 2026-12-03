@@ -5,6 +5,7 @@ import type { Assignment, FormMeta, Student } from '../types';
 import type { FieldErrors } from '../forms/types';
 import { StatusBadge, Badge } from '../components/StatusBadge';
 import { SkeletonTable } from '../components/Skeleton';
+import { isDirectoryStaffEmail } from '../utils/roles';
 
 const STUDENT_EMAIL = /^[^\s@]+@(selu\.edu|southeastern\.edu)$/i;
 
@@ -25,6 +26,7 @@ export default function Assignments() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [testingMail, setTestingMail] = useState(false);
   const [filter, setFilter] = useState('');
 
   const load = async () => {
@@ -35,7 +37,7 @@ export default function Assignments() {
         api.get<Assignment[]>('/assignments'),
       ]);
       setForms(f.data);
-      setStudents(s.data);
+      setStudents(s.data.filter((st) => !isDirectoryStaffEmail(st.email)));
       setAssignments(a.data);
     } catch (err) {
       setLoadError(readApiError(err, "Couldn't load assignments.").message);
@@ -306,8 +308,37 @@ export default function Assignments() {
         {message && <p className={`alert ${Object.keys(errors).length ? 'alert-danger' : 'alert-success'}`} role="status">{message}</p>}
 
         <div className="button-row">
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+          <button type="submit" className="btn btn-primary" disabled={busy || testingMail}>
             {busy ? 'Assigning…' : `Assign${pickedForms.size && pickedStudents.size ? ` ${pickedForms.size * pickedStudents.size}` : ''}`}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={busy || testingMail}
+            onClick={async () => {
+              const target = window.prompt('Enter the email address to send the test email to:');
+              if (!target || !target.trim()) return;
+              setTestingMail(true);
+              setMessage('');
+              setErrors({});
+              try {
+                const res = await api.post<{ sent: boolean; to: string; error: string | null; remainingDailyQuota: number | null }>('/mail/test', { to: target.trim() });
+                if (res.data.sent) {
+                  setMessage(`Test email sent to ${res.data.to}${res.data.remainingDailyQuota !== null ? ` (daily quota left: ${res.data.remainingDailyQuota})` : ''}.`);
+                } else {
+                  setErrors({ mail: res.data.error || 'MailApp error' });
+                  setMessage(`Test email failed: ${res.data.error || 'Run authorizeMailPermissions in Apps Script and deploy a New version.'}`);
+                }
+              } catch (err) {
+                const msg = readApiError(err, 'Could not run email test.').message;
+                setErrors({ mail: msg });
+                setMessage(msg);
+              } finally {
+                setTestingMail(false);
+              }
+            }}
+          >
+            {testingMail ? 'Sending test…' : 'Send Test Email'}
           </button>
         </div>
       </form>
